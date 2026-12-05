@@ -143,79 +143,67 @@
 
 
   
-<div class="hero-visual bp-temple-hero">
 
-  <div class="visual-card bp-temple-card">
+<div class="hero-visual bp-virtual-hero">
 
-    <div class="bp-temple-heading">
+  <div class="visual-card bp-virtual-card">
 
-      <div class="bp-temple-brand">
-        <span class="bp-temple-dot"></span>
+    <div class="bp-virtual-heading">
+      <div class="bp-virtual-brand">
+        <span class="bp-virtual-dot"></span>
         <span>BLUCKY PRIME</span>
       </div>
-
-      <span class="bp-temple-version">
-        CLASSIC GAME
-      </span>
-
+      <span class="bp-virtual-label">INTERACTIVE EXPERIENCE</span>
     </div>
 
-    <div class="bp-temple-title">
-      <strong>TEMPLE <span>RUN</span></strong>
-      <small>RUN INTO THE UNKNOWN</small>
+    <div class="bp-virtual-title">
+      <strong>VIRTUAL <span>LAPTOP</span></strong>
+      <small>A LITTLE COMPUTER INSIDE YOUR BROWSER</small>
     </div>
 
-    <div class="bp-temple-toolbar">
-
-      <span class="bp-temple-status">
-        <span class="bp-temple-live-dot"></span>
-        BROWSER GAME
+    <div class="bp-virtual-toolbar">
+      <span class="bp-virtual-status">
+        <span class="bp-virtual-live"></span>
+        SYSTEM READY
       </span>
 
-      <div class="bp-temple-actions">
-
+      <div class="bp-virtual-actions">
         <a
-          href="https://bluckyprime.github.io/bluckyweb/games/temple-rush/"
+          href="/bluckyweb/virtual-laptop/"
           target="_blank"
           rel="noopener noreferrer"
-          class="bp-temple-open">
+          class="bp-virtual-open">
           Open ↗
         </a>
 
         <button
           type="button"
-          id="bpTempleFullscreen"
-          class="bp-temple-fullscreen"
+          id="bpVirtualFullscreen"
+          class="bp-virtual-fullscreen"
           aria-label="Enter fullscreen">
           ⛶
         </button>
-
       </div>
-
     </div>
 
-    <div class="bp-temple-player" id="bpTemplePlayer">
-
+    <div class="bp-virtual-screen" id="bpVirtualScreen">
       <iframe
-        id="bpTempleFrame"
-        src="https://bluckyprime.github.io/bluckyweb/games/temple-rush/"
-        title="Temple Run browser game"
+        id="bpVirtualFrame"
+        src="/bluckyweb/virtual-laptop/"
+        title="BLUCKY PRIME Virtual Laptop"
         loading="eager"
-        allow="fullscreen; autoplay; gamepad"
-        allowfullscreen
-        scrolling="yes"
-        referrerpolicy="strict-origin-when-cross-origin">
+        allow="fullscreen"
+        allowfullscreen>
       </iframe>
-
     </div>
 
-    <div class="bp-temple-footer">
-      <span>PLAY TEMPLE RUN</span>
-      <span>EXTERNAL GAME</span>
+    <div class="bp-virtual-footer">
+      <span>CLICK · EXPLORE · CREATE</span>
+      <span>VIRTUAL COMPUTER V1</span>
     </div>
 
-    <p class="bp-temple-hint">
-      If the game does not load here, use Open to play directly.
+    <p class="bp-virtual-hint">
+      Open apps, write code, take notes and explore the mini desktop.
     </p>
 
   </div>
@@ -603,97 +591,7 @@
 </script>
 
 
-<script>
-/* BLUCKY TEMPLE RUN FULLSCREEN V1 */
-(function () {
-  "use strict";
 
-  const button = document.getElementById(
-    "bpTempleFullscreen"
-  );
-
-  const player = document.getElementById(
-    "bpTemplePlayer"
-  );
-
-  const frame = document.getElementById(
-    "bpTempleFrame"
-  );
-
-  if (!button || !player || !frame) return;
-
-  button.addEventListener("click", async function () {
-
-    try {
-
-      if (
-        document.fullscreenElement ||
-        document.webkitFullscreenElement
-      ) {
-        if (document.exitFullscreen) {
-          await document.exitFullscreen();
-        } else if (document.webkitExitFullscreen) {
-          document.webkitExitFullscreen();
-        }
-        return;
-      }
-
-      if (player.requestFullscreen) {
-        await player.requestFullscreen();
-      } else if (player.webkitRequestFullscreen) {
-        player.webkitRequestFullscreen();
-      } else {
-        window.open(
-          "https://bluckyprime.github.io/bluckyweb/games/temple-rush/",
-          "_blank",
-          "noopener"
-        );
-      }
-
-    } catch (error) {
-
-      console.warn(
-        "Temple Run fullscreen unavailable:",
-        error
-      );
-
-      window.open(
-        "https://bluckyprime.github.io/bluckyweb/games/temple-rush/",
-        "_blank",
-        "noopener"
-      );
-
-    }
-
-  });
-
-  function updateButton() {
-
-    const active =
-      document.fullscreenElement ||
-      document.webkitFullscreenElement;
-
-    button.textContent = active ? "×" : "⛶";
-
-    button.setAttribute(
-      "aria-label",
-      active ? "Exit fullscreen" : "Enter fullscreen"
-    );
-
-  }
-
-  document.addEventListener(
-    "fullscreenchange",
-    updateButton
-  );
-
-  document.addEventListener(
-    "webkitfullscreenchange",
-    updateButton
-  );
-
-})();
-</script>
 
 </body>
 </html>
