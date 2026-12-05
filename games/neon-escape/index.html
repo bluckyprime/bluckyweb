@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#061225">
+<title>NEON ESCAPE | BLUCKY PRIME</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #061225;
+  font-family: Arial, sans-serif;
+  color: white;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 350px;
+  overflow: hidden;
+  background: #061225;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.hud {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.hud-box {
+  background: rgba(4, 15, 34, .76);
+  border: 1px solid rgba(65, 158, 255, .28);
+  border-radius: 10px;
+  padding: 8px 11px;
+  backdrop-filter: blur(8px);
+}
+
+.hud-label {
+  font-size: 8px;
+  color: #8bb8e9;
+  letter-spacing: 1.5px;
+  margin-bottom: 3px;
+}
+
+.hud-value {
+  font-size: 17px;
+  font-weight: 800;
+  color: #fff;
+}
+
+#energy {
+  color: #53dfff;
+}
+
+#overlay {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 22px;
+  background: linear-gradient(
+    180deg,
+    rgba(3, 12, 28, .55),
+    rgba(3, 12, 28, .91)
+  );
+}
+
+#overlay.hidden {
+  display: none;
+}
+
+.brand {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 4px;
+  color: #55aaff;
+  margin-bottom: 12px;
+}
+
+#overlay h1 {
+  font-size: clamp(28px, 7vw, 43px);
+  line-height: 1;
+  letter-spacing: -1.5px;
+  margin-bottom: 12px;
+}
+
+#overlay h1 span {
+  color: #35a0ff;
+}
+
+#overlay p {
+  max-width: 270px;
+  color: #b6c9e2;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+#playButton {
+  margin-top: 22px;
+  padding: 13px 30px;
+  border: 0;
+  border-radius: 9px;
+  color: white;
+  font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  background: linear-gradient(135deg, #299cff, #075bd0);
+  box-shadow: 0 8px 28px rgba(20, 119, 255, .35);
+  cursor: pointer;
+}
+
+#playButton:active {
+  transform: scale(.96);
+}
+
+.controls-hint {
+  margin-top: 16px;
+  color: #7998bd;
+  font-size: 9px;
+  letter-spacing: .5px;
+  line-height: 1.8;
+}
+
+#pauseButton {
+  pointer-events: auto;
+  border: 1px solid rgba(85, 170, 255, .35);
+  background: rgba(4, 15, 34, .76);
+  color: white;
+  border-radius: 8px;
+  width: 35px;
+  height: 35px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#message {
+  position: absolute;
+  z-index: 4;
+  top: 45%;
+  width: 100%;
+  text-align: center;
+  font-weight: 900;
+  font-size: 22px;
+  color: #55dfff;
+  text-shadow: 0 0 18px #168fff;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .15s;
+}
+
+#message.show {
+  opacity: 1;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+  <canvas id="canvas"></canvas>
+
+  <div class="hud">
+    <div class="hud-box">
+      <div class="hud-label">DISTANCE</div>
+      <div class="hud-value" id="score">0</div>
+    </div>
+
+    <div class="hud-box">
+      <div class="hud-label">BP ENERGY</div>
+      <div class="hud-value" id="energy">0</div>
+    </div>
+
+    <div class="hud-box">
+      <div class="hud-label">BEST RUN</div>
+      <div class="hud-value" id="best">0</div>
+    </div>
+
+    <button id="pauseButton" aria-label="Pause game">Ⅱ</button>
+  </div>
+
+  <div id="message">+ ENERGY</div>
+
+  <div id="overlay">
+    <div class="brand">BLUCKY PRIME PRESENTS</div>
+    <h1>NEON <span>ESCAPE</span></h1>
+    <p>
+      Enter the digital city. Dodge obstacles,
+      collect BP Energy and beat your best distance.
+    </p>
+
+    <button id="playButton">TAP TO PLAY</button>
+
+    <div class="controls-hint">
+      SWIPE ← → TO MOVE<br>
+      SWIPE ↑ TO JUMP · SWIPE ↓ TO SLIDE
+    </div>
+  </div>
+
+</div>
+
+<script>
+(() => {
+"use strict";
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const overlay = document.getElementById("overlay");
+const playButton = document.getElementById("playButton");
+const pauseButton = document.getElementById("pauseButton");
+
+const scoreEl = document.getElementById("score");
+const energyEl = document.getElementById("energy");
+const bestEl = document.getElementById("best");
+const messageEl = document.getElementById("message");
+
+let W = 0;
+let H = 0;
+let DPR = 1;
+
+let running = false;
+let paused = false;
+let gameOver = false;
+
+let lastTime = 0;
+let elapsed = 0;
+let distance = 0;
+let energy = 0;
+let speed = 0.38;
+let spawnTimer = 0;
+
+let best = 0;
+
+try {
+  best = Number(localStorage.getItem("bp_neon_escape_best") || 0);
+} catch(e) {}
+
+bestEl.textContent = best;
+
+const player = {
+  lane: 1,
+  xLane: 1,
+  jump: 0,
+  jumpVelocity: 0,
+  sliding: 0,
+  hit: false
+};
+
+let objects = [];
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+
+  W = Math.max(1, rect.width);
+  H = Math.max(1, rect.height);
+
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+function roadY(z) {
+  return H * .38 + z * H * .72;
+}
+
+function roadWidth(z) {
+  return W * (.12 + z * .93);
+}
+
+function laneX(lane, z) {
+  const width = roadWidth(z);
+  return W / 2 + (lane - 1) * width * .29;
+}
+
+function polygon(points, fill, stroke = null) {
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+
+  for (let i = 1; i < points.length; i++) {
+    ctx.lineTo(points[i][0], points[i][1]);
+  }
+
+  ctx.closePath();
+  ctx.fillStyle = fill;
+  ctx.fill();
+
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+}
+
+function drawBackground() {
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#061329");
+  sky.addColorStop(.55, "#0b2850");
+  sky.addColorStop(1, "#071326");
+
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // Distant digital skyline
+  const horizon = H * .42;
+
+  for (let i = 0; i < 17; i++) {
+    const bw = W / 17;
+    const x = i * bw;
+    const bh = H * (.08 + ((i * 17) % 9) * .018);
+
+    ctx.fillStyle = i % 2
+      ? "rgba(10,40,75,.9)"
+      : "rgba(8,30,60,.9)";
+
+    ctx.fillRect(x, horizon - bh, bw - 2, bh);
+
+    ctx.fillStyle = "rgba(50,155,255,.27)";
+
+    for (let wy = horizon - bh + 7; wy < horizon - 5; wy += 12) {
+      ctx.fillRect(x + 5, wy, 2, 3);
+      ctx.fillRect(x + 13, wy, 2, 3);
+    }
+  }
+
+  // Horizon glow
+  const glow = ctx.createRadialGradient(
+    W / 2, H * .42, 2,
+    W / 2, H * .42, W * .7
+  );
+
+  glow.addColorStop(0, "rgba(20,120,255,.22)");
+  glow.addColorStop(1, "rgba(20,120,255,0)");
+
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function drawRoad() {
+  const top = H * .38;
+  const bottom = H * 1.12;
+
+  polygon([
+    [W / 2 - W * .12, top],
+    [W / 2 + W * .12, top],
+    [W * 1.08, bottom],
+    [-W * .08, bottom]
+  ], "#091a30");
+
+  // Road edges
+  ctx.strokeStyle = "rgba(40,155,255,.75)";
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - W * .12, top);
+  ctx.lineTo(-W * .08, bottom);
+  ctx.moveTo(W / 2 + W * .12, top);
+  ctx.lineTo(W * 1.08, bottom);
+  ctx.stroke();
+
+  // Lane separators
+  for (let lane = 0; lane < 2; lane++) {
+    const xTop = W / 2 + (lane - .5) * W * .08;
+    const xBottom = W / 2 + (lane - .5) * W * .78;
+
+    ctx.strokeStyle = "rgba(45,145,255,.35)";
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([8, 9]);
+
+    ctx.beginPath();
+    ctx.moveTo(xTop, top);
+    ctx.lineTo(xBottom, bottom);
+    ctx.stroke();
+  }
+
+  ctx.setLineDash([]);
+
+  // Moving road lights
+  for (let i = 0; i < 10; i++) {
+    const z = ((i / 10 + elapsed * .65) % 1);
+    const y = roadY(z);
+    const rw = roadWidth(z);
+
+    ctx.fillStyle = `rgba(45,150,255,${.12 + z * .35})`;
+    ctx.fillRect(W / 2 - rw * .48, y, rw * .96, 1 + z * 2);
+  }
+}
+
+function drawCrystal(x, y, size, rotation) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+
+  ctx.shadowBlur = 18;
+  ctx.shadowColor = "#37dfff";
+
+  polygon([
+    [0, -size],
+    [size * .7, 0],
+    [0, size],
+    [-size * .7, 0]
+  ], "#43eaff", "#d2fbff");
+
+  ctx.restore();
+  ctx.shadowBlur = 0;
+}
+
+function drawObstacle(obj) {
+  const z = obj.z;
+  const x = laneX(obj.lane, z);
+  const y = roadY(z);
+  const scale = .25 + z * 1.25;
+
+  const width = W * .075 * scale;
+  const height = H * .09 * scale;
+
+  ctx.save();
+
+  ctx.shadowBlur = 12 * scale;
+  ctx.shadowColor = "#168fff";
+
+  if (obj.type === "barrier") {
+    ctx.fillStyle = "#123b65";
+    ctx.fillRect(
+      x - width / 2,
+      y - height,
+      width,
+      height
+    );
+
+    ctx.fillStyle = "#38aaff";
+    ctx.fillRect(
+      x - width / 2,
+      y - height,
+      width,
+      height * .17
+    );
+
+    ctx.strokeStyle = "#75d5ff";
+    ctx.lineWidth = 1.5 * scale;
+    ctx.strokeRect(
+      x - width / 2,
+      y - height,
+      width,
+      height
+    );
+
+  } else if (obj.type === "gate") {
+    ctx.strokeStyle = "#f05cff";
+    ctx.lineWidth = Math.max(2, 5 * scale);
+    ctx.shadowColor = "#f05cff";
+
+    ctx.beginPath();
+    ctx.moveTo(x - width / 2, y - height * 1.6);
+    ctx.lineTo(x - width / 2, y - height * .15);
+    ctx.lineTo(x + width / 2, y - height * .15);
+    ctx.lineTo(x + width / 2, y - height * 1.6);
+    ctx.stroke();
+
+    ctx.fillStyle = "#f05cff";
+    ctx.fillRect(
+      x - width / 2,
+      y - height * .15,
+      width,
+      height * .12
+    );
+
+  } else {
+    ctx.fillStyle = "#ff4e70";
+    ctx.shadowColor = "#ff4e70";
+
+    polygon([
+      [x, y - height],
+      [x + width / 2, y],
+      [x - width / 2, y]
+    ], "#b52d56", "#ff91a7");
+  }
+
+  ctx.restore();
+  ctx.shadowBlur = 0;
+}
+
+function drawPlayer() {
+  const groundY = H * .84;
+  const lane = player.xLane;
+  const x = laneX(lane, .78);
+
+  const jumpHeight = player.jump * H * .23;
+  const sliding = player.sliding > 0;
+
+  const bodyY = groundY - jumpHeight;
+
+  // Shadow
+  ctx.fillStyle = "rgba(0,0,0,.35)";
+  ctx.beginPath();
+  ctx.ellipse(x, groundY + 4, 20, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.save();
+  ctx.translate(x, bodyY);
+
+  ctx.shadowBlur = 18;
+  ctx.shadowColor = "#168fff";
+
+  if (sliding) {
+    ctx.fillStyle = "#148dff";
+    ctx.fillRect(-17, -19, 35, 14);
+
+    ctx.fillStyle = "#d8f4ff";
+    ctx.beginPath();
+    ctx.arc(15, -18, 8, 0, Math.PI * 2);
+    ctx.fill();
+
+  } else {
+    // Legs
+    ctx.strokeStyle = "#5dbaff";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+
+    const run = Math.sin(elapsed * 17) * 7;
+
+    ctx.beginPath();
+    ctx.moveTo(-5, -8);
+    ctx.lineTo(-9 + run, 9);
+
+    ctx.moveTo(5, -8);
+    ctx.lineTo(9 - run, 9);
+    ctx.stroke();
+
+    // Body
+    const bodyGradient = ctx.createLinearGradient(0, -55, 0, 0);
+    bodyGradient.addColorStop(0, "#59caff");
+    bodyGradient.addColorStop(1, "#0864d4");
+
+    ctx.fillStyle = bodyGradient;
+    ctx.fillRect(-12, -48, 24, 40);
+
+    // Head
+    ctx.fillStyle = "#e8f7ff";
+    ctx.beginPath();
+    ctx.arc(0, -58, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // BP chest mark
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 11px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("bp", 0, -27);
+
+    // Arms
+    ctx.strokeStyle = "#43aaff";
+    ctx.lineWidth = 5;
+
+    ctx.beginPath();
+    ctx.moveTo(-12, -39);
+    ctx.lineTo(-20, -22 + run * .3);
+
+    ctx.moveTo(12, -39);
+    ctx.lineTo(20, -22 - run * .3);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+  ctx.shadowBlur = 0;
+}
+
+function spawnObject() {
+  const lane = Math.floor(Math.random() * 3);
+  const roll = Math.random();
+
+  if (roll < .63) {
+    objects.push({
+      type: Math.random() < .55 ? "barrier" : "gate",
+      lane,
+      z: 0
+    });
+  } else if (roll < .82) {
+    objects.push({
+      type: "barrier",
+      lane,
+      z: 0
+    });
+
+    const secondLane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
+
+    objects.push({
+      type: "gate",
+      lane: secondLane,
+      z: 0
+    });
+  } else {
+    for (let i = 0; i < 5; i++) {
+      objects.push({
+        type: "crystal",
+        lane,
+        z: -i * .065
+      });
+    }
+  }
+}
+
+function showMessage(text) {
+  messageEl.textContent = text;
+  messageEl.classList.add("show");
+
+  setTimeout(() => {
+    messageEl.classList.remove("show");
+  }, 500);
+}
+
+function startGame() {
+  objects = [];
+
+  distance = 0;
+  energy = 0;
+  elapsed = 0;
+  speed = .38;
+  spawnTimer = 0;
+
+  player.lane = 1;
+  player.xLane = 1;
+  player.jump = 0;
+  player.jumpVelocity = 0;
+  player.sliding = 0;
+
+  running = true;
+  paused = false;
+  gameOver = false;
+
+  overlay.classList.add("hidden");
+  pauseButton.textContent = "Ⅱ";
+
+  lastTime = performance.now();
+
+  requestAnimationFrame(loop);
+}
+
+function endGame() {
+  running = false;
+  gameOver = true;
+
+  const finalScore = Math.floor(distance);
+
+  if (finalScore > best) {
+    best = finalScore;
+
+    try {
+      localStorage.setItem(
+        "bp_neon_escape_best",
+        String(best)
+      );
+    } catch(e) {}
+  }
+
+  bestEl.textContent = best;
+
+  overlay.innerHTML = `
+    <div class="brand">RUN COMPLETE</div>
+    <h1>GAME <span>OVER</span></h1>
+    <p>
+      Distance: ${finalScore}<br>
+      BP Energy: ${energy}<br>
+      Best Run: ${best}
+    </p>
+    <button id="playButton">RUN AGAIN</button>
+    <div class="controls-hint">
+      TRY AGAIN AND BEAT YOUR BEST
+    </div>
+  `;
+
+  overlay.classList.remove("hidden");
+
+  document.getElementById("playButton")
+    .addEventListener("click", startGame);
+}
+
+function moveLane(direction) {
+  if (!running || paused) return;
+
+  player.lane = Math.max(
+    0,
+    Math.min(2, player.lane + direction)
+  );
+}
+
+function jump() {
+  if (!running || paused) return;
+
+  if (player.jump <= 0 && player.sliding <= 0) {
+    player.jumpVelocity = 1.15;
+  }
+}
+
+function slide() {
+  if (!running || paused) return;
+
+  if (player.jump <= .05) {
+    player.sliding = .65;
+  }
+}
+
+function update(dt) {
+  elapsed += dt;
+
+  distance += dt * speed * 85;
+  speed = Math.min(.72, .38 + distance / 6500);
+
+  player.xLane +=
+    (player.lane - player.xLane) *
+    Math.min(1, dt * 13);
+
+  if (player.jumpVelocity !== 0 || player.jump > 0) {
+    player.jump += player.jumpVelocity * dt * 2.3;
+    player.jumpVelocity -= dt * 3.5;
+
+    if (player.jump <= 0) {
+      player.jump = 0;
+      player.jumpVelocity = 0;
+    }
+  }
+
+  if (player.sliding > 0) {
+    player.sliding -= dt;
+  }
+
+  spawnTimer -= dt;
+
+  if (spawnTimer <= 0) {
+    spawnObject();
+
+    spawnTimer = Math.max(
+      .65,
+      1.25 - speed * .7
+    ) + Math.random() * .3;
+  }
+
+  for (const obj of objects) {
+    obj.z += dt * speed;
+
+    if (obj.z > .83 && obj.z < .99) {
+      const sameLane =
+        Math.abs(player.xLane - obj.lane) < .38;
+
+      if (sameLane && !obj.checked) {
+        obj.checked = true;
+
+        if (obj.type === "crystal") {
+          energy++;
+          energyEl.textContent = energy;
+          showMessage("+ BP ENERGY");
+
+        } else if (obj.type === "barrier") {
+          if (player.jump < .28) {
+            endGame();
+            return;
+          }
+
+        } else if (obj.type === "gate") {
+          if (player.sliding <= 0) {
+            endGame();
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  objects = objects.filter(obj => obj.z < 1.08);
+
+  scoreEl.textContent = Math.floor(distance);
+}
+
+function render() {
+  drawBackground();
+  drawRoad();
+
+  const sorted = [...objects].sort(
+    (a, b) => a.z - b.z
+  );
+
+  for (const obj of sorted) {
+    if (obj.z < 0) continue;
+
+    const x = laneX(obj.lane, obj.z);
+    const y = roadY(obj.z);
+
+    if (obj.type === "crystal") {
+      const size = 5 + obj.z * 12;
+
+      drawCrystal(
+        x,
+        y - size * 1.5,
+        size,
+        elapsed * 2
+      );
+    } else {
+      drawObstacle(obj);
+    }
+  }
+
+  drawPlayer();
+}
+
+function loop(now) {
+  if (!running || paused) return;
+
+  const dt = Math.min(
+    (now - lastTime) / 1000,
+    .04
+  );
+
+  lastTime = now;
+
+  update(dt);
+
+  if (!running) return;
+
+  render();
+
+  requestAnimationFrame(loop);
+}
+
+playButton.addEventListener("click", startGame);
+
+pauseButton.addEventListener("click", () => {
+  if (!running && !paused) return;
+
+  if (!paused) {
+    paused = true;
+    pauseButton.textContent = "▶";
+
+    overlay.innerHTML = `
+      <div class="brand">BLUCKY PRIME</div>
+      <h1>GAME <span>PAUSED</span></h1>
+      <p>Take a breath. Your run is waiting.</p>
+      <button id="resumeButton">RESUME</button>
+    `;
+
+    overlay.classList.remove("hidden");
+
+    document.getElementById("resumeButton")
+      .addEventListener("click", () => {
+        overlay.classList.add("hidden");
+        paused = false;
+        pauseButton.textContent = "Ⅱ";
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+      });
+
+  } else {
+    paused = false;
+  }
+});
+
+// Keyboard controls
+window.addEventListener("keydown", e => {
+  if ([
+    "ArrowLeft", "ArrowRight",
+    "ArrowUp", "ArrowDown", " "
+  ].includes(e.key)) {
+    e.preventDefault();
+  }
+
+  if (e.key === "ArrowLeft" || e.key.toLowerCase() === "a") {
+    moveLane(-1);
+  }
+
+  if (e.key === "ArrowRight" || e.key.toLowerCase() === "d") {
+    moveLane(1);
+  }
+
+  if (e.key === "ArrowUp" || e.key === " ") {
+    jump();
+  }
+
+  if (e.key === "ArrowDown" || e.key.toLowerCase() === "s") {
+    slide();
+  }
+});
+
+// Touch swipe controls
+let touchStartX = 0;
+let touchStartY = 0;
+let touchStartTime = 0;
+
+canvas.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+
+  touchStartX = t.clientX;
+  touchStartY = t.clientY;
+  touchStartTime = Date.now();
+
+}, { passive: false });
+
+canvas.addEventListener("touchend", e => {
+  e.preventDefault();
+
+  const t = e.changedTouches[0];
+
+  const dx = t.clientX - touchStartX;
+  const dy = t.clientY - touchStartY;
+
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) {
+    return;
+  }
+
+  if (Math.abs(dx) > Math.abs(dy)) {
+    moveLane(dx > 0 ? 1 : -1);
+  } else {
+    if (dy < 0) jump();
+    else slide();
+  }
+
+}, { passive: false });
+
+// Mouse swipe / drag support
+let mouseDown = false;
+let mouseX = 0;
+let mouseY = 0;
+
+canvas.addEventListener("pointerdown", e => {
+  if (e.pointerType === "touch") return;
+
+  mouseDown = true;
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+});
+
+canvas.addEventListener("pointerup", e => {
+  if (!mouseDown) return;
+
+  mouseDown = false;
+
+  const dx = e.clientX - mouseX;
+  const dy = e.clientY - mouseY;
+
+  if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+
+  if (Math.abs(dx) > Math.abs(dy)) {
+    moveLane(dx > 0 ? 1 : -1);
+  } else if (dy < 0) {
+    jump();
+  } else {
+    slide();
+  }
+});
+
+render();
+
+})();
+</script>
+
+</body>
+</html>
