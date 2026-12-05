@@ -935,3 +935,11 @@ html.bp-ready body {
   opacity: 1 !important;
   transition: opacity .22s ease;
 }
+
+
+/* BLUCKY PRIME V8 — CLEAN SINGLE-COLUMN HERO */
+
+.hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+
