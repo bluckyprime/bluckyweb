@@ -3,10 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>BLUCKY PRIME | Developer Dashboard</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
 
 body{
     background:#0b1224;
@@ -104,10 +109,12 @@ button:disabled{
     margin-top:12px;
     border-radius:8px;
 }
+
 </style>
 </head>
 
 <body>
+
 <div class="container">
 
 <header>
@@ -116,9 +123,11 @@ button:disabled{
 </header>
 
 <div class="panel">
+
     <h2>GitHub Connection</h2>
 
     <label>GitHub Personal Access Token</label>
+
     <input
         id="token"
         type="password"
@@ -128,42 +137,74 @@ button:disabled{
 
     <p class="warning">
         Token එක browser එකේ save කරන්නේ නැහැ.
-        Dashboard එක භාවිත කරන විට පමණක් ඇතුළත් කරන්න.
-        Token එක කිසිවෙකුට share කරන්න එපා.
+        විශ්වාසදායක device එකක පමණක් භාවිත කරන්න.
     </p>
 
     <div id="connectionStatus" class="status">
         Not connected
     </div>
+
 </div>
 
+
 <div class="panel">
+
     <h2>Profile Image</h2>
 
     <label>Select Profile Image</label>
-    <input type="file" id="profileFile" accept="image/*">
 
-    <img id="profilePreview" class="preview" hidden>
+    <input
+        type="file"
+        id="profileFile"
+        accept="image/*"
+    >
 
-    <button onclick="uploadImage('profile')">
+    <img
+        id="profilePreview"
+        class="preview"
+        hidden
+    >
+
+    <button
+        id="profileButton"
+        onclick="uploadImage('profile')"
+    >
         Upload Profile Image
     </button>
+
 </div>
 
+
 <div class="panel">
+
     <h2>Website Background</h2>
 
     <label>Select Background Image</label>
-    <input type="file" id="backgroundFile" accept="image/*">
 
-    <img id="backgroundPreview" class="preview" hidden>
+    <input
+        type="file"
+        id="backgroundFile"
+        accept="image/*"
+    >
 
-    <button onclick="uploadImage('background')">
+    <img
+        id="backgroundPreview"
+        class="preview"
+        hidden
+    >
+
+    <button
+        id="backgroundButton"
+        onclick="uploadImage('background')"
+    >
         Upload Background Image
     </button>
+
 </div>
 
+
 <div class="panel">
+
     <h2>Website Status</h2>
 
     <p class="status">
@@ -177,93 +218,167 @@ button:disabled{
     <div id="mainStatus" class="status">
         Ready.
     </div>
+
 </div>
 
 </div>
+
 
 <script>
+
 const OWNER = "bluckyprime";
 const REPO = "bluckyweb";
 const BRANCH = "main";
 
-const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents`;
+const API =
+    `https://api.github.com/repos/${OWNER}/${REPO}/contents`;
+
 
 function getToken(){
-    return document.getElementById("token").value.trim();
+
+    return document
+        .getElementById("token")
+        .value
+        .trim();
+
 }
+
 
 function headers(){
+
     return {
-        "Authorization": "Bearer " + getToken(),
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28"
+        "Authorization":"Bearer " + getToken(),
+        "Accept":"application/vnd.github+json",
+        "X-GitHub-Api-Version":"2022-11-28"
     };
+
 }
+
+
+// ==================================================
+// GITHUB READ
+// ==================================================
 
 async function githubGet(path){
+
     const response = await fetch(
         `${API}/${path}?ref=${BRANCH}`,
-        {headers: headers()}
+        {
+            headers:headers()
+        }
     );
 
-    if(response.status === 404) return null;
+    if(response.status === 404){
+        return null;
+    }
 
     if(!response.ok){
         throw new Error(await response.text());
     }
 
     return await response.json();
+
 }
 
-async function githubPut(path, file, message){
-    const old = await githubGet(path);
 
-    const bytes = await file.arrayBuffer();
-    const base64 = arrayBufferToBase64(bytes);
-
-    const payload = {
-        message: message,
-        content: base64,
-        branch: BRANCH
-    };
-
-    if(old && old.sha){
-        payload.sha = old.sha;
-    }
-
-    const response = await fetch(`${API}/${path}`,{
-        method:"PUT",
-        headers:{
-            ...headers(),
-            "Content-Type":"application/json"
-        },
-        body:JSON.stringify(payload)
-    });
-
-    if(!response.ok){
-        throw new Error(await response.text());
-    }
-
-    return await response.json();
-}
+// ==================================================
+// ARRAY BUFFER TO BASE64
+// ==================================================
 
 function arrayBufferToBase64(buffer){
+
     const bytes = new Uint8Array(buffer);
+
     let binary = "";
 
     const chunkSize = 0x8000;
 
     for(let i=0;i<bytes.length;i+=chunkSize){
+
         binary += String.fromCharCode(
             ...bytes.subarray(i,i+chunkSize)
         );
+
     }
 
     return btoa(binary);
+
 }
 
-async function updateSettings(type, path){
-    const old = await githubGet("data/site-settings.json");
+
+// ==================================================
+// GITHUB UPLOAD WITH CONFLICT RETRIES
+// ==================================================
+
+async function githubPut(path,file,message){
+
+    const base64 = arrayBufferToBase64(
+        await file.arrayBuffer()
+    );
+
+    for(let attempt=0;attempt<5;attempt++){
+
+        // Fetch latest SHA on every attempt
+        const old = await githubGet(path);
+
+        const payload = {
+            message:message,
+            content:base64,
+            branch:BRANCH
+        };
+
+        if(old && old.sha){
+            payload.sha = old.sha;
+        }
+
+        const response = await fetch(
+            `${API}/${path}`,
+            {
+                method:"PUT",
+
+                headers:{
+                    ...headers(),
+                    "Content-Type":"application/json"
+                },
+
+                body:JSON.stringify(payload)
+            }
+        );
+
+        if(response.ok){
+            return await response.json();
+        }
+
+        if(response.status === 409){
+
+            await new Promise(resolve =>
+                setTimeout(resolve,2000 + attempt*1000)
+            );
+
+            continue;
+
+        }
+
+        throw new Error(await response.text());
+
+    }
+
+    throw new Error(
+        "GitHub conflict: maximum retry attempts reached."
+    );
+
+}
+
+
+// ==================================================
+// UPDATE SETTINGS JSON
+// ==================================================
+
+async function updateSettings(type,path){
+
+    const old = await githubGet(
+        "data/site-settings.json"
+    );
 
     let settings = {
         profile_image:"public/images/profile.jpg",
@@ -271,72 +386,116 @@ async function updateSettings(type, path){
     };
 
     if(old){
-        settings = JSON.parse(
-            decodeURIComponent(
-                Array.from(
-                    Uint8Array.from(atob(old.content.replace(/\n/g,"")),c=>c.charCodeAt(0))
-                ).map(b=>"%"+b.toString(16).padStart(2,"0")).join("")
-            )
+
+        const decoded = Uint8Array.from(
+            atob(old.content.replace(/\n/g,"")),
+            c=>c.charCodeAt(0)
         );
+
+        const jsonText = new TextDecoder().decode(decoded);
+
+        settings = JSON.parse(jsonText);
+
     }
 
     if(type === "profile"){
         settings.profile_image = path;
-    }else{
+    }
+
+    if(type === "background"){
         settings.background_image = path;
     }
 
     settings.last_updated = Date.now();
 
-    const content = new Blob(
+    const jsonFile = new File(
         [JSON.stringify(settings,null,2)],
+        "site-settings.json",
         {type:"application/json"}
     );
 
     await githubPut(
         "data/site-settings.json",
-        content,
+        jsonFile,
         "Update website image settings"
     );
+
 }
 
-async function uploadImage(type){
-    const token = getToken();
 
-    if(!token){
+// ==================================================
+// IMAGE UPLOAD
+// ==================================================
+
+async function uploadImage(type){
+
+    if(!getToken()){
+
         alert("Enter your GitHub token first.");
+
         return;
+
     }
 
     const input = document.getElementById(
-        type === "profile" ? "profileFile" : "backgroundFile"
+        type === "profile"
+            ? "profileFile"
+            : "backgroundFile"
+    );
+
+    const button = document.getElementById(
+        type === "profile"
+            ? "profileButton"
+            : "backgroundButton"
     );
 
     const file = input.files[0];
 
     if(!file){
+
         alert("Select an image first.");
+
         return;
+
     }
 
     if(!file.type.startsWith("image/")){
+
         alert("Please select an image file.");
+
         return;
+
     }
 
-    // GitHub API file limit: keep images below 80 MB.
     if(file.size > 80 * 1024 * 1024){
+
         alert("Image is too large. Please use a smaller image.");
+
         return;
+
     }
 
     const status = document.getElementById("mainStatus");
-    status.textContent = "Uploading image...";
+
+    button.disabled = true;
 
     try{
-        const path = type === "profile"
-            ? "public/images/profile.jpg"
-            : "public/images/background.jpg";
+
+        status.textContent = "Uploading image...";
+
+        const extension = (
+            file.name.split(".").pop() || "jpg"
+        ).toLowerCase();
+
+        const safeExtension = /^[a-z0-9]+$/.test(extension)
+            ? extension
+            : "jpg";
+
+        const filename =
+            type + "." + safeExtension;
+
+        const path =
+            "public/images/" + filename;
 
         await githubPut(
             path,
@@ -344,61 +503,112 @@ async function uploadImage(type){
             "Update " + type + " image"
         );
 
-        status.textContent = "Updating website settings...";
+        status.textContent =
+            "Image uploaded. Updating website settings...";
 
         await updateSettings(type,path);
 
         status.textContent =
-            "Success! Image uploaded and settings updated.\n" +
+            "SUCCESS!\n\n" +
+            "Image uploaded to GitHub.\n" +
+            "Website settings updated.\n" +
             "GitHub Pages will publish the changes shortly.";
 
     }catch(error){
-        status.textContent = "ERROR:\n" + error.message;
+
+        status.textContent =
+            "ERROR:\n" + error.message;
+
+    }finally{
+
+        button.disabled = false;
+
     }
+
 }
 
+
+// ==================================================
+// CONNECTION TEST
+// ==================================================
+
 async function testConnection(){
-    const status = document.getElementById("connectionStatus");
+
+    const status = document.getElementById(
+        "connectionStatus"
+    );
 
     if(!getToken()){
+
         status.textContent = "Enter your GitHub token.";
+
         return;
+
     }
 
     try{
+
         const response = await fetch(
             `https://api.github.com/repos/${OWNER}/${REPO}`,
-            {headers:headers()}
+            {
+                headers:headers()
+            }
         );
 
         if(!response.ok){
-            throw new Error("GitHub connection failed.");
+
+            throw new Error(
+                "GitHub connection failed. Check token permissions."
+            );
+
         }
 
-        status.textContent = "GitHub connection successful.";
+        status.textContent =
+            "GitHub connection successful.";
+
     }catch(error){
+
         status.textContent = error.message;
+
     }
+
 }
+
 
 document.getElementById("token").addEventListener(
     "change",
     testConnection
 );
 
+
+// ==================================================
+// IMAGE PREVIEW
+// ==================================================
+
 function preview(inputId,previewId){
-    document.getElementById(inputId).addEventListener("change",e=>{
-        const file = e.target.files[0];
+
+    document.getElementById(inputId)
+    .addEventListener("change",event=>{
+
+        const file = event.target.files[0];
+
         if(!file) return;
 
         const img = document.getElementById(previewId);
+
         img.src = URL.createObjectURL(file);
+
         img.hidden = false;
+
     });
+
 }
 
+
 preview("profileFile","profilePreview");
+
 preview("backgroundFile","backgroundPreview");
+
 </script>
 
 </body>
