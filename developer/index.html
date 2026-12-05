@@ -1,115 +1,170 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>BLUCKY PRIME | Developer Dashboard</title>
 
 <style>
-*{
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
+
+* {
+    box-sizing: border-box;
 }
 
-body{
-    background:#0b1224;
-    color:#fff;
-    font-family:Arial,sans-serif;
-    padding:25px;
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 24px;
+    font-family: Arial, sans-serif;
+    color: #eef3ff;
+    background:
+        radial-gradient(
+            circle at top,
+            #1c3158,
+            #0b1224 65%
+        );
 }
 
-.container{
-    max-width:850px;
-    margin:auto;
+.container {
+    width: 100%;
+    max-width: 850px;
+    margin: auto;
 }
 
-header{
-    margin-bottom:30px;
+header {
+    margin-bottom: 28px;
 }
 
-.logo{
-    color:#69b7ff;
-    font-size:25px;
-    font-weight:800;
-    letter-spacing:2px;
+.logo {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 2px;
 }
 
-.subtitle{
-    color:#9aabc8;
-    margin-top:8px;
+.subtitle {
+    color: #9eacc8;
+    margin-top: 8px;
+    font-size: 14px;
 }
 
-.panel{
-    background:#131f38;
-    border:1px solid #25395d;
-    border-radius:15px;
-    padding:22px;
-    margin-bottom:20px;
+.panel {
+    background: rgba(18, 31, 55, 0.92);
+    border: 1px solid rgba(140, 170, 220, 0.17);
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 18px;
 }
 
-h2{
-    font-size:19px;
-    margin-bottom:18px;
+h2 {
+    margin: 0 0 18px;
+    font-size: 18px;
 }
 
-label{
-    display:block;
-    color:#aebed8;
-    margin:14px 0 8px;
-    font-size:14px;
+label {
+    display: block;
+    color: #b9c8e3;
+    font-size: 13px;
+    margin-bottom: 9px;
 }
 
-input{
-    width:100%;
-    padding:13px;
-    border-radius:8px;
-    border:1px solid #354a70;
-    background:#0b152a;
-    color:white;
+input[type="password"],
+input[type="text"] {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #344765;
+    border-radius: 10px;
+    color: white;
+    background: #0b162a;
+    outline: none;
 }
 
-button{
-    border:0;
-    border-radius:8px;
-    padding:13px 18px;
-    background:#176bff;
-    color:white;
-    font-weight:bold;
-    cursor:pointer;
-    margin-top:15px;
+input[type="file"] {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    color: #aebbd2;
 }
 
-button:disabled{
-    opacity:.5;
-    cursor:wait;
+button {
+    width: 100%;
+    padding: 14px;
+    border: 0;
+    border-radius: 10px;
+    background: #8b75ff;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 14px;
 }
 
-.status{
-    color:#9bb1d3;
-    font-size:13px;
-    margin-top:14px;
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
 }
 
-.warning{
-    color:#ffcc80;
-    font-size:13px;
-    line-height:1.6;
-    margin-top:12px;
+button.secondary {
+    background: #253a5c;
 }
 
-.preview{
-    max-width:180px;
-    max-height:140px;
-    object-fit:contain;
-    display:block;
-    margin-top:12px;
-    border-radius:8px;
+.preview {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 150px;
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #0b162a;
+    overflow: hidden;
 }
+
+.preview img {
+    max-width: 100%;
+    max-height: 240px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.status {
+    padding: 13px;
+    margin-top: 15px;
+    border-radius: 10px;
+    background: #101f37;
+    color: #b9c8e3;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.note {
+    color: #8f9fbb;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-top: 12px;
+}
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 15px;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+    .logo {
+        font-size: 21px;
+    }
+
+}
+
 </style>
+
 </head>
 
 <body>
@@ -121,78 +176,97 @@ button:disabled{
     <div class="subtitle">Developer Dashboard</div>
 </header>
 
-<div class="panel">
+<section class="panel">
 
     <h2>GitHub Connection</h2>
 
-    <label>GitHub Personal Access Token</label>
+    <label for="token">
+        GitHub Personal Access Token
+    </label>
 
     <input
         id="token"
         type="password"
-        placeholder="Paste your GitHub token here"
+        placeholder="Paste your GitHub token"
         autocomplete="off"
     >
 
-    <p class="warning">
-        Token එක browser එකේ save කරන්නේ නැහැ.
-        විශ්වාසදායක device එකක පමණක් භාවිත කරන්න.
-    </p>
+    <button
+        class="secondary"
+        onclick="checkConnection()"
+        id="connectButton"
+    >
+        Check GitHub Connection
+    </button>
 
-    <div id="connectionStatus" class="status">
-        Not connected
+    <div class="note">
+        Your token is used only in this browser session.
+        It is not saved in this website or local storage.
+        Use a token with repository Contents read/write access.
     </div>
 
-</div>
+</section>
 
-<div class="panel">
+
+<section class="panel">
 
     <h2>Profile Image</h2>
 
-    <label>Select Profile Image</label>
+    <label>Select a new profile image</label>
 
-    <input type="file" id="profileFile" accept="image/*">
+    <input
+        type="file"
+        id="profileFile"
+        accept="image/png,image/jpeg,image/webp"
+    >
 
-    <img id="profilePreview" class="preview" hidden>
-
-    <button id="profileButton" onclick="uploadImage('profile')">
-        Upload Profile Image
-    </button>
-
-</div>
-
-<div class="panel">
-
-    <h2>Website Background</h2>
-
-    <label>Select Background Image</label>
-
-    <input type="file" id="backgroundFile" accept="image/*">
-
-    <img id="backgroundPreview" class="preview" hidden>
-
-    <button id="backgroundButton" onclick="uploadImage('background')">
-        Upload Background Image
-    </button>
-
-</div>
-
-<div class="panel">
-
-    <h2>Website Status</h2>
-
-    <p class="status">
-        Repository: bluckyprime/bluckyweb
-        <br>
-        Branch: main
-        <br>
-        Hosting: GitHub Pages
-    </p>
-
-    <div id="mainStatus" class="status">
-        Ready.
+    <div class="preview" id="profilePreview">
+        No image selected
     </div>
 
+    <button
+        onclick="uploadImage('profile')"
+        id="profileButton"
+    >
+        Update Profile Image
+    </button>
+
+</section>
+
+
+<section class="panel">
+
+    <h2>Background Image</h2>
+
+    <label>Select a new background image</label>
+
+    <input
+        type="file"
+        id="backgroundFile"
+        accept="image/png,image/jpeg,image/webp"
+    >
+
+    <div class="preview" id="backgroundPreview">
+        No image selected
+    </div>
+
+    <button
+        onclick="uploadImage('background')"
+        id="backgroundButton"
+    >
+        Update Background Image
+    </button>
+
+    <div class="note">
+        Background image edges fade smoothly into dark blue.
+        No blurred duplicate image is used.
+    </div>
+
+</section>
+
+
+<div class="status" id="status">
+    Ready. Connect your GitHub account to begin.
 </div>
 
 </div>
@@ -207,485 +281,436 @@ const BRANCH = "main";
 const API =
     `https://api.github.com/repos/${OWNER}/${REPO}`;
 
-const CONTENTS_API = API + "/contents";
+let githubToken = "";
+let currentSettings = {};
 
 
-function getToken(){
+function setStatus(message) {
 
-    return document.getElementById("token").value.trim();
+    document.getElementById("status").textContent =
+        message;
 
 }
 
 
-function headers(){
+function getHeaders() {
+
+    if (!githubToken) {
+        throw new Error("Enter your GitHub token first.");
+    }
 
     return {
-        "Authorization":"Bearer " + getToken(),
-        "Accept":"application/vnd.github+json",
-        "X-GitHub-Api-Version":"2022-11-28"
+        "Authorization": "Bearer " + githubToken,
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28"
     };
 
 }
 
 
-// ==================================================
-// GITHUB CONNECTION
-// ==================================================
+async function apiRequest(method, url, data = null) {
 
-async function testConnection(){
+    const options = {
+        method,
+        headers: getHeaders()
+    };
 
-    const status = document.getElementById("connectionStatus");
-
-    if(!getToken()){
-        status.textContent = "Enter your GitHub token.";
-        return;
+    if (data !== null) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(data);
     }
 
-    try{
+    const response = await fetch(url, options);
 
-        const response = await fetch(API,{
-            headers:headers(),
-            cache:"no-store"
-        });
+    const text = await response.text();
 
-        if(!response.ok){
-            throw new Error(await response.text());
+    let result = {};
+
+    try {
+        result = text ? JSON.parse(text) : {};
+    } catch (_) {}
+
+    if (!response.ok) {
+
+        throw new Error(
+            `GitHub API ${response.status}: ` +
+            (result.message || text)
+        );
+
+    }
+
+    return result;
+
+}
+
+
+async function checkConnection() {
+
+    try {
+
+        githubToken =
+            document.getElementById("token").value.trim();
+
+        if (!githubToken) {
+            throw new Error("Please enter your GitHub token.");
         }
 
-        status.textContent = "GitHub connection successful.";
+        setStatus("Checking GitHub connection...");
 
-    }catch(error){
+        await apiRequest("GET", API);
 
-        status.textContent = "ERROR: " + error.message;
+        await loadSettings();
+
+        setStatus(
+            "GitHub connected successfully. Ready to upload."
+        );
+
+    } catch (error) {
+
+        setStatus("Connection failed: " + error.message);
 
     }
 
 }
 
-document.getElementById("token").addEventListener(
-    "change",
-    testConnection
-);
 
+async function loadSettings() {
 
-// ==================================================
-// GITHUB READ FILE
-// ==================================================
-
-async function githubGet(path){
+    const url =
+        `https://raw.githubusercontent.com/` +
+        `${OWNER}/${REPO}/${BRANCH}/data/site-settings.json`;
 
     const response = await fetch(
-        `${CONTENTS_API}/${path}?ref=${BRANCH}&_=${Date.now()}`,
-        {
-            headers:headers(),
-            cache:"no-store"
-        }
+        url + "?v=" + Date.now(),
+        { cache: "no-store" }
     );
 
-    if(response.status === 404){
-        return null;
-    }
+    if (response.ok) {
 
-    if(!response.ok){
-        throw new Error(await response.text());
-    }
+        currentSettings = await response.json();
 
-    return await response.json();
+    } else {
+
+        currentSettings = {};
+
+    }
 
 }
 
 
-// ==================================================
-// ARRAY BUFFER TO BASE64
-// ==================================================
+function previewFile(inputId, previewId) {
 
-function arrayBufferToBase64(buffer){
+    const input = document.getElementById(inputId);
 
-    const bytes = new Uint8Array(buffer);
+    input.addEventListener("change", () => {
 
-    let binary = "";
+        const file = input.files[0];
 
-    const chunkSize = 0x8000;
+        if (!file) return;
 
-    for(let i=0;i<bytes.length;i+=chunkSize){
+        const preview =
+            document.getElementById(previewId);
 
-        binary += String.fromCharCode(
-            ...bytes.subarray(i,i+chunkSize)
-        );
+        const image = document.createElement("img");
 
-    }
+        image.src = URL.createObjectURL(file);
 
-    return btoa(binary);
+        preview.innerHTML = "";
+        preview.appendChild(image);
 
-}
-
-
-// ==================================================
-// UTF-8 TEXT TO BASE64
-// ==================================================
-
-function textToBase64(text){
-
-    return arrayBufferToBase64(
-        new TextEncoder().encode(text)
-    );
+    });
 
 }
 
 
-// ==================================================
-// ATOMIC GITHUB COMMIT
-// ==================================================
+previewFile("profileFile", "profilePreview");
 
-async function atomicCommit(files,message){
-
-    const blobs = {};
-
-    // Create blobs for all files
-    for(const [path,content] of Object.entries(files)){
-
-        const response = await fetch(
-            `${API}/git/blobs`,
-            {
-                method:"POST",
-
-                headers:{
-                    ...headers(),
-                    "Content-Type":"application/json"
-                },
-
-                body:JSON.stringify({
-                    content:content,
-                    encoding:"base64"
-                })
-            }
-        );
-
-        if(!response.ok){
-            throw new Error(await response.text());
-        }
-
-        const blob = await response.json();
-
-        blobs[path] = blob.sha;
-
-    }
+previewFile("backgroundFile", "backgroundPreview");
 
 
-    // Retry if branch moves during commit
-    for(let attempt=0;attempt<5;attempt++){
+function fileToBase64(file) {
 
-        // Latest branch reference
-        const refResponse = await fetch(
-            `${API}/git/ref/heads/${BRANCH}`,
-            {headers:headers(),cache:"no-store"}
-        );
+    return new Promise((resolve, reject) => {
 
-        if(!refResponse.ok){
-            throw new Error(await refResponse.text());
-        }
+        const reader = new FileReader();
 
-        const ref = await refResponse.json();
+        reader.onload = () => {
 
-        const parentSHA = ref.object.sha;
+            const result = reader.result;
 
-
-        // Latest parent commit
-        const parentResponse = await fetch(
-            `${API}/git/commits/${parentSHA}`,
-            {headers:headers(),cache:"no-store"}
-        );
-
-        if(!parentResponse.ok){
-            throw new Error(await parentResponse.text());
-        }
-
-        const parent = await parentResponse.json();
-
-
-        // New tree entries
-        const tree = Object.entries(blobs).map(
-            ([path,sha])=>({
-                path:path,
-                mode:"100644",
-                type:"blob",
-                sha:sha
-            })
-        );
-
-
-        // Create tree
-        const treeResponse = await fetch(
-            `${API}/git/trees`,
-            {
-                method:"POST",
-
-                headers:{
-                    ...headers(),
-                    "Content-Type":"application/json"
-                },
-
-                body:JSON.stringify({
-                    base_tree:parent.tree.sha,
-                    tree:tree
-                })
-            }
-        );
-
-        if(!treeResponse.ok){
-            throw new Error(await treeResponse.text());
-        }
-
-        const treeData = await treeResponse.json();
-
-
-        // Create commit
-        const commitResponse = await fetch(
-            `${API}/git/commits`,
-            {
-                method:"POST",
-
-                headers:{
-                    ...headers(),
-                    "Content-Type":"application/json"
-                },
-
-                body:JSON.stringify({
-                    message:message,
-                    tree:treeData.sha,
-                    parents:[parentSHA]
-                })
-            }
-        );
-
-        if(!commitResponse.ok){
-            throw new Error(await commitResponse.text());
-        }
-
-        const commit = await commitResponse.json();
-
-
-        // Update branch
-        const updateResponse = await fetch(
-            `${API}/git/refs/heads/${BRANCH}`,
-            {
-                method:"PATCH",
-
-                headers:{
-                    ...headers(),
-                    "Content-Type":"application/json"
-                },
-
-                body:JSON.stringify({
-                    sha:commit.sha,
-                    force:false
-                })
-            }
-        );
-
-        if(updateResponse.ok){
-            return commit.sha;
-        }
-
-        if(
-            updateResponse.status === 409 ||
-            updateResponse.status === 422
-        ){
-
-            await new Promise(resolve =>
-                setTimeout(resolve,2000 + attempt*1500)
+            resolve(
+                String(result).split(",")[1]
             );
 
-            continue;
-        }
+        };
 
-        throw new Error(await updateResponse.text());
+        reader.onerror = reject;
 
-    }
+        reader.readAsDataURL(file);
 
-    throw new Error("GitHub branch conflict after 5 retries.");
+    });
 
 }
 
 
-// ==================================================
-// IMAGE UPLOAD + SETTINGS IN ONE COMMIT
-// ==================================================
+function getExtension(file) {
 
-async function uploadImage(type){
+    const type = file.type.toLowerCase();
 
-    const token = getToken();
+    if (type === "image/png") return "png";
+    if (type === "image/webp") return "webp";
+    if (type === "image/jpeg") return "jpg";
 
-    if(!token){
-        alert("Enter your GitHub token first.");
-        return;
+    throw new Error(
+        "Only JPG, PNG and WEBP images are supported."
+    );
+
+}
+
+
+async function getLatestHead() {
+
+    const ref = await apiRequest(
+        "GET",
+        `${API}/git/ref/heads/${BRANCH}`
+    );
+
+    return ref.object.sha;
+
+}
+
+
+async function atomicCommit(fileChanges, message) {
+
+    for (let attempt = 1; attempt <= 5; attempt++) {
+
+        try {
+
+            setStatus(
+                `Preparing atomic GitHub commit (${attempt}/5)...`
+            );
+
+            const parentSHA = await getLatestHead();
+
+            const parentCommit = await apiRequest(
+                "GET",
+                `${API}/git/commits/${parentSHA}`
+            );
+
+            const baseTree = parentCommit.tree.sha;
+
+            const treeEntries = [];
+
+            for (const [path, base64Content] of
+                Object.entries(fileChanges)) {
+
+                const blob = await apiRequest(
+                    "POST",
+                    `${API}/git/blobs`,
+                    {
+                        content: base64Content,
+                        encoding: "base64"
+                    }
+                );
+
+                treeEntries.push({
+                    path,
+                    mode: "100644",
+                    type: "blob",
+                    sha: blob.sha
+                });
+
+            }
+
+            const tree = await apiRequest(
+                "POST",
+                `${API}/git/trees`,
+                {
+                    base_tree: baseTree,
+                    tree: treeEntries
+                }
+            );
+
+            const commit = await apiRequest(
+                "POST",
+                `${API}/git/commits`,
+                {
+                    message,
+                    tree: tree.sha,
+                    parents: [parentSHA]
+                }
+            );
+
+            try {
+
+                await apiRequest(
+                    "PATCH",
+                    `${API}/git/refs/heads/${BRANCH}`,
+                    {
+                        sha: commit.sha,
+                        force: false
+                    }
+                );
+
+                return commit.sha;
+
+            } catch (error) {
+
+                if (
+                    attempt < 5 &&
+                    (
+                        error.message.includes("409") ||
+                        error.message.includes("422")
+                    )
+                ) {
+
+                    await new Promise(
+                        resolve => setTimeout(resolve, attempt * 1000)
+                    );
+
+                    continue;
+
+                }
+
+                throw error;
+
+            }
+
+        } catch (error) {
+
+            if (
+                attempt < 5 &&
+                (
+                    error.message.includes("409") ||
+                    error.message.includes("422")
+                )
+            ) {
+
+                await new Promise(
+                    resolve => setTimeout(resolve, attempt * 1000)
+                );
+
+                continue;
+
+            }
+
+            throw error;
+
+        }
+
     }
 
+    throw new Error(
+        "Could not publish after 5 attempts."
+    );
+
+}
+
+
+async function uploadImage(type) {
+
+    const isProfile = type === "profile";
+
     const input = document.getElementById(
-        type === "profile" ? "profileFile" : "backgroundFile"
+        isProfile ? "profileFile" : "backgroundFile"
     );
 
     const button = document.getElementById(
-        type === "profile" ? "profileButton" : "backgroundButton"
+        isProfile ? "profileButton" : "backgroundButton"
     );
-
-    const status = document.getElementById("mainStatus");
 
     const file = input.files[0];
 
-    if(!file){
-        alert("Select an image first.");
-        return;
-    }
+    try {
 
-    if(!file.type.startsWith("image/")){
-        alert("Please select an image file.");
-        return;
-    }
+        if (!githubToken) {
+            throw new Error("Connect GitHub first.");
+        }
 
-    // GitHub Git Blobs API accepts files up to 100 MB.
-    // Use a smaller practical limit for browser uploads.
-    if(file.size > 20 * 1024 * 1024){
-        alert("Please use an image smaller than 20 MB.");
-        return;
-    }
+        if (!file) {
+            throw new Error("Please select an image.");
+        }
 
-    button.disabled = true;
+        if (file.size > 20 * 1024 * 1024) {
+            throw new Error("Image must be smaller than 20 MB.");
+        }
 
-    try{
+        const extension = getExtension(file);
 
-        status.textContent = "Preparing image...";
+        const imagePath =
+            `public/images/${type}.${extension}`;
 
-        const extension = (
-            file.name.split(".").pop() || "jpg"
-        ).toLowerCase();
+        button.disabled = true;
 
-        const safeExtension = /^[a-z0-9]+$/.test(extension)
-            ? extension
-            : "jpg";
+        setStatus("Preparing image...");
 
-        const path =
-            `public/images/${type}.${safeExtension}`;
+        const base64Image = await fileToBase64(file);
 
-
-        // Image content
-        const imageBase64 = arrayBufferToBase64(
-            await file.arrayBuffer()
-        );
-
-
-        status.textContent =
-            "Reading current website settings...";
-
-
-        // Read the latest settings
-        const old = await githubGet(
-            "data/site-settings.json"
-        );
-
-        let settings = {
-            profile_image:"public/images/profile.jpg",
-            background_image:"public/images/background.jpg"
+        const updatedSettings = {
+            ...currentSettings
         };
 
-        if(old){
+        if (isProfile) {
 
-            const binary = atob(
-                old.content.replace(/\n/g,"")
-            );
+            updatedSettings.profile_image = imagePath;
 
-            const bytes = Uint8Array.from(
-                binary,
-                c=>c.charCodeAt(0)
-            );
+        } else {
 
-            settings = JSON.parse(
-                new TextDecoder().decode(bytes)
-            );
+            updatedSettings.background_image = imagePath;
 
         }
 
-
-        // Change only the requested image
-        if(type === "profile"){
-            settings.profile_image = path;
-        }else{
-            settings.background_image = path;
-        }
-
-        settings.last_updated = Date.now();
-
-
-        // Both files in one commit
-        const files = {
-
-            [path]:imageBase64,
-
-            "data/site-settings.json":
-                textToBase64(
-                    JSON.stringify(settings,null,2)
+        const settingsBase64 = btoa(
+            unescape(
+                encodeURIComponent(
+                    JSON.stringify(
+                        updatedSettings,
+                        null,
+                        2
+                    )
                 )
+            )
+        );
 
-        };
+        const files = {};
 
+        files[imagePath] = base64Image;
 
-        status.textContent =
-            "Publishing image and settings together...";
+        files["data/site-settings.json"] =
+            settingsBase64;
 
+        setStatus(
+            "Uploading image and settings in one GitHub commit..."
+        );
 
         const commitSHA = await atomicCommit(
             files,
-            `Update ${type} image and website settings`
+            `Update ${type} image from Developer Dashboard`
         );
 
+        currentSettings = updatedSettings;
 
-        status.textContent =
-            "SUCCESS!\n\n" +
-            "Image uploaded.\n" +
-            "Website settings updated.\n" +
-            "Both files published in one GitHub commit.\n\n" +
-            "Commit: " + commitSHA +
-            "\n\nGitHub Pages will publish the changes shortly.";
+        setStatus(
+            "SUCCESS! Image and settings published together.\n" +
+            "Commit: " + commitSHA + "\n" +
+            "GitHub Pages may take a short time to update."
+        );
 
-    }catch(error){
+        input.value = "";
 
-        status.textContent =
-            "ERROR:\n" + error.message;
+    } catch (error) {
 
-    }finally{
+        setStatus(
+            "Upload failed: " + error.message
+        );
+
+    } finally {
 
         button.disabled = false;
 
     }
 
 }
-
-
-// ==================================================
-// IMAGE PREVIEW
-// ==================================================
-
-function preview(inputId,previewId){
-
-    document.getElementById(inputId)
-    .addEventListener("change",event=>{
-
-        const file = event.target.files[0];
-
-        if(!file) return;
-
-        const img = document.getElementById(previewId);
-
-        img.src = URL.createObjectURL(file);
-
-        img.hidden = false;
-
-    });
-
-}
-
-preview("profileFile","profilePreview");
-preview("backgroundFile","backgroundPreview");
 
 </script>
 
