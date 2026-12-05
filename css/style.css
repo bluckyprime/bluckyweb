@@ -943,3 +943,142 @@ html.bp-ready body {
   grid-template-columns: minmax(0, 1fr);
 }
 
+
+
+
+/* ==========================================================
+   BLUCKY PRIME — NEON ESCAPE GAME IN HERO
+   ========================================================== */
+
+.bp-neon-hero {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.bp-game-card {
+  width: 100%;
+  max-width: 430px;
+  aspect-ratio: auto;
+  min-height: 500px;
+  padding: 17px;
+  gap: 12px;
+  justify-content: flex-start;
+  background:
+    radial-gradient(
+      circle at 50% 48%,
+      rgba(20, 105, 205, .22),
+      transparent 58%
+    ),
+    linear-gradient(145deg, #102c50, #061326 78%);
+  border-color: rgba(55, 157, 255, .38);
+  box-shadow:
+    0 30px 100px rgba(0, 95, 255, .18),
+    inset 0 0 35px rgba(30, 115, 220, .08);
+}
+
+.bp-game-heading,
+.bp-game-brand,
+.bp-game-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bp-game-brand {
+  justify-content: flex-start;
+  gap: 8px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #d9eaff;
+}
+
+.bp-game-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38aaff;
+  box-shadow: 0 0 12px #38aaff;
+}
+
+.bp-game-version {
+  color: #82a8d0;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.bp-game-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bp-game-title strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 19px;
+  letter-spacing: -.5px;
+  color: #f4f8ff;
+}
+
+.bp-game-title strong span {
+  color: #38a0ff;
+}
+
+.bp-game-title small {
+  color: #91a9c8;
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+
+.bp-neon-game-frame {
+  display: block;
+  width: 100%;
+  height: 350px;
+  flex: 1;
+  min-height: 350px;
+  border: 1px solid rgba(70, 160, 255, .25);
+  border-radius: 12px;
+  background: #061225;
+  overflow: hidden;
+}
+
+.bp-game-footer {
+  color: #82a8d0;
+  font-size: 8px;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+@media(max-width:800px) {
+  .bp-neon-hero {
+    justify-content: center;
+  }
+
+  .bp-game-card {
+    max-width: 430px;
+    min-height: 490px;
+  }
+
+  .bp-neon-game-frame {
+    height: 345px;
+  }
+}
+
+@media(max-width:480px) {
+  .bp-game-card {
+    min-height: 465px;
+    padding: 13px;
+    border-radius: 17px;
+  }
+
+  .bp-neon-game-frame {
+    height: 325px;
+    min-height: 325px;
+  }
+
+  .bp-game-title strong {
+    font-size: 17px;
+  }
+}
