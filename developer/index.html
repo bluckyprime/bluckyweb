@@ -6,187 +6,118 @@
 <title>BLUCKY PRIME — Developer Dashboard</title>
 
 <style>
-:root {
-    color-scheme: dark;
-    --bg: #080e1d;
-    --panel: #101a2e;
-    --border: rgba(130, 160, 220, .16);
-    --text: #eef4ff;
-    --muted: #9baac4;
-    --blue: #438cff;
-}
-
-* {
-    box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
-    min-height: 100vh;
     padding: 28px 16px;
-    background:
-        radial-gradient(
-            circle at 50% -10%,
-            rgba(35, 100, 210, .18),
-            transparent 45%
-        ),
-        var(--bg);
-    color: var(--text);
+    min-height: 100vh;
+    background: #080e1d;
+    color: #f4f7ff;
     font-family: Arial, sans-serif;
 }
 
 .container {
-    width: 100%;
     max-width: 760px;
-    margin: 0 auto;
-}
-
-header {
-    margin-bottom: 28px;
+    margin: auto;
 }
 
 .logo {
-    color: #78adff;
-    font-size: 13px;
+    color: #83b5ff;
     font-weight: 800;
     letter-spacing: 3px;
+    font-size: 13px;
 }
 
-h1 {
-    margin: 12px 0 8px;
-    font-size: clamp(26px, 5vw, 38px);
-}
+h1 { font-size: clamp(26px, 5vw, 38px); }
 
-.subtitle {
-    color: var(--muted);
+h2 { font-size: 18px; }
+
+.subtitle, .description, .note {
+    color: #c4d0e4;
     line-height: 1.6;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .card {
-    background: rgba(16, 26, 46, .94);
-    border: 1px solid var(--border);
-    border-radius: 18px;
     padding: 22px;
-    margin-bottom: 18px;
-}
-
-h2 {
-    font-size: 18px;
-    margin: 0 0 10px;
-}
-
-.description {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.6;
-    margin-bottom: 18px;
+    margin: 18px 0;
+    border: 1px solid rgba(130,160,220,.2);
+    border-radius: 17px;
+    background: #101a2e;
 }
 
 label {
     display: block;
-    font-size: 13px;
-    color: #d8e4f8;
     margin: 15px 0 8px;
+    color: #e7efff;
+    font-size: 13px;
 }
 
 input[type="password"],
-input[type="text"] {
+input[type="file"] {
     width: 100%;
     padding: 13px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    outline: none;
     color: white;
     background: #080f1e;
-    font-size: 14px;
-}
-
-input[type="file"] {
-    display: block;
-    width: 100%;
-    padding: 12px;
+    border: 1px solid rgba(130,160,220,.25);
     border-radius: 10px;
-    background: #080f1e;
-    border: 1px dashed rgba(130, 160, 220, .35);
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.preview {
-    min-height: 150px;
-    margin-top: 14px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: #0b1224;
-    background-image:
-        linear-gradient(45deg, #18243a 25%, transparent 25%),
-        linear-gradient(-45deg, #18243a 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #18243a 75%),
-        linear-gradient(-45deg, transparent 75%, #18243a 75%);
-    background-size: 20px 20px;
-    background-position:
-        0 0, 0 10px, 10px -10px, -10px 0;
-}
-
-.preview img {
-    display: block;
-    max-width: 100%;
-    max-height: 280px;
-    object-fit: contain;
 }
 
 button {
     width: 100%;
-    margin-top: 18px;
+    padding: 14px;
+    margin-top: 17px;
     border: 0;
-    border-radius: 11px;
-    padding: 14px 18px;
-    background: linear-gradient(135deg, #438cff, #2863d6);
+    border-radius: 10px;
     color: white;
-    font-weight: 700;
-    font-size: 14px;
+    background: linear-gradient(135deg,#438cff,#2863d6);
+    font-weight: bold;
     cursor: pointer;
 }
 
 button:disabled {
-    opacity: .55;
-    cursor: wait;
+    opacity: .6;
+}
+
+.preview {
+    min-height: 140px;
+    margin-top: 14px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    border-radius: 12px;
+    border: 1px solid rgba(130,160,220,.2);
+    background: #0b1224;
+}
+
+.preview img {
+    max-width: 100%;
+    max-height: 260px;
+    object-fit: contain;
 }
 
 .status {
     display: none;
-    margin-top: 16px;
-    border-radius: 10px;
     padding: 13px;
+    margin-top: 15px;
+    border: 1px solid rgba(130,160,220,.25);
+    border-radius: 10px;
+    color: #eaf1ff;
     background: #0a1426;
-    border: 1px solid var(--border);
     font-size: 13px;
-    line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
 
-.status.show {
-    display: block;
-}
-
-.note {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.6;
-    margin-top: 12px;
-}
+.status.show { display: block; }
 
 footer {
     text-align: center;
-    color: #72819d;
+    color: #9baac4;
     font-size: 12px;
-    padding: 15px 0;
+    padding: 20px 0;
 }
 </style>
 </head>
@@ -197,50 +128,36 @@ footer {
 <header>
     <div class="logo">BLUCKY PRIME</div>
     <h1>Developer Dashboard</h1>
-    <div class="subtitle">
-        Manage your website images and publish changes directly
-        to your GitHub Pages website.
-    </div>
+    <p class="subtitle">
+        Manage website images and publish changes to GitHub Pages.
+    </p>
 </header>
 
 <section class="card">
     <h2>GitHub Connection</h2>
-
-    <div class="description">
+    <p class="description">
         Enter a GitHub token with Contents read/write permission
-        for the bluckyprime/bluckyweb repository.
-        The token is kept only in this page's memory and is not
-        saved in localStorage.
-    </div>
+        for bluckyprime/bluckyweb. The token is kept in memory
+        only and is not saved in localStorage.
+    </p>
 
-    <label for="githubToken">GitHub Personal Access Token</label>
-    <input
-        id="githubToken"
-        type="password"
-        placeholder="github_pat_..."
-        autocomplete="off"
-    />
+    <label for="token">GitHub Personal Access Token</label>
+    <input id="token" type="password"
+           placeholder="github_pat_..." autocomplete="off">
 
-    <button id="connectButton" type="button">
-        Connect to GitHub
-    </button>
+    <button id="connect">Connect to GitHub</button>
 </section>
 
 <section class="card">
     <h2>Website Background</h2>
+    <p class="description">
+        Upload a PNG, JPG or WEBP background image.
+        Transparent PNG is recommended.
+    </p>
 
-    <div class="description">
-        Upload your background image. Transparent PNG is
-        recommended. The image will be displayed using
-        contain mode, preserving the full image.
-    </div>
-
-    <label for="backgroundFile">Choose Background Image</label>
-    <input
-        id="backgroundFile"
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-    />
+    <label for="background">Background Image</label>
+    <input id="background" type="file"
+           accept="image/png,image/jpeg,image/webp">
 
     <div class="preview" id="backgroundPreview">
         <span class="note">Background preview</span>
@@ -249,18 +166,13 @@ footer {
 
 <section class="card">
     <h2>Profile Image</h2>
-
-    <div class="description">
+    <p class="description">
         Upload a replacement profile image.
-        It will be applied to supported profile image elements.
-    </div>
+    </p>
 
-    <label for="profileFile">Choose Profile Image</label>
-    <input
-        id="profileFile"
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-    />
+    <label for="profile">Profile Image</label>
+    <input id="profile" type="file"
+           accept="image/png,image/jpeg,image/webp">
 
     <div class="preview" id="profilePreview">
         <span class="note">Profile preview</span>
@@ -269,27 +181,16 @@ footer {
 
 <section class="card">
     <h2>Publish Changes</h2>
-
-    <div class="description">
-        Selected images and updated settings will be published
+    <p class="description">
+        Selected images and settings will be published
         together in one GitHub commit.
-    </div>
+    </p>
 
-    <button id="publishButton" type="button">
-        Publish Website Changes
-    </button>
-
+    <button id="publish">Publish Website Changes</button>
     <div class="status" id="status"></div>
-
-    <div class="note">
-        Repository: bluckyprime/bluckyweb<br>
-        Branch: main
-    </div>
 </section>
 
-<footer>
-    BLUCKY PRIME — Website Management
-</footer>
+<footer>BLUCKY PRIME — Website Management</footer>
 
 </div>
 
@@ -304,32 +205,32 @@ footer {
     const API =
         `https://api.github.com/repos/${OWNER}/${REPO}`;
 
-    let githubToken = "";
-    let currentSettings = {};
+    let token = "";
+    let settings = {};
 
     const $ = id => document.getElementById(id);
 
-    function showStatus(message, isError = false) {
-        const element = $("status");
-        element.textContent = message;
-        element.style.borderColor = isError
-            ? "rgba(255, 90, 90, .5)"
-            : "rgba(90, 160, 255, .35)";
-        element.classList.add("show");
+    function status(message, error = false) {
+        const box = $("status");
+        box.textContent = message;
+        box.style.borderColor = error
+            ? "rgba(255,90,90,.5)"
+            : "rgba(90,160,255,.35)";
+        box.classList.add("show");
     }
 
-    function getHeaders() {
+    function headers() {
         return {
             "Accept": "application/vnd.github+json",
-            "Authorization": `Bearer ${githubToken}`,
+            "Authorization": `Bearer ${token}`,
             "X-GitHub-Api-Version": "2022-11-28"
         };
     }
 
-    async function apiRequest(method, endpoint, body = null) {
+    async function request(method, endpoint, body = null) {
         const options = {
             method,
-            headers: getHeaders()
+            headers: headers()
         };
 
         if (body !== null) {
@@ -338,7 +239,6 @@ footer {
         }
 
         const response = await fetch(API + endpoint, options);
-
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
@@ -351,8 +251,17 @@ footer {
         return data;
     }
 
-    function encodeText(text) {
-        const bytes = new TextEncoder().encode(text);
+    async function loadSettings() {
+        const response = await fetch(
+            "/bluckyweb/data/site-settings.json?v=" + Date.now(),
+            { cache: "no-store" }
+        );
+
+        settings = response.ok ? await response.json() : {};
+    }
+
+    function encodeText(value) {
+        const bytes = new TextEncoder().encode(value);
         let binary = "";
 
         for (const byte of bytes) {
@@ -362,157 +271,116 @@ footer {
         return btoa(binary);
     }
 
-    function readFileAsBase64(file) {
+    function fileBase64(file) {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
 
             reader.onload = () => {
-                const result = String(reader.result);
-                resolve(result.split(",")[1]);
+                resolve(String(reader.result).split(",")[1]);
             };
 
             reader.onerror = () => reject(
-                new Error("Could not read selected image.")
+                new Error("Could not read image.")
             );
 
             reader.readAsDataURL(file);
         });
     }
 
-    function previewFile(file, targetId) {
-        if (!file) return;
-
-        const url = URL.createObjectURL(file);
-        const target = $(targetId);
-
-        target.innerHTML = "";
-
-        const img = document.createElement("img");
-        img.src = url;
-        img.alt = "Image preview";
-
-        target.appendChild(img);
-    }
-
-    function getExtension(file) {
-        const name = file.name.toLowerCase();
-        const match = name.match(/\.(png|jpg|jpeg|webp)$/);
+    function extension(file) {
+        const match = file.name.toLowerCase()
+            .match(/\.(png|jpg|jpeg|webp)$/);
 
         if (!match) {
-            throw new Error(
-                "Only PNG, JPG, JPEG and WEBP images are supported."
-            );
+            throw new Error("Only PNG, JPG and WEBP are supported.");
         }
 
         return match[1] === "jpeg" ? "jpg" : match[1];
     }
 
-    async function loadSettings() {
-        const response = await fetch(
-            "/bluckyweb/data/site-settings.json?v=" + Date.now(),
-            { cache: "no-store" }
-        );
+    function preview(file, target) {
+        if (!file) return;
 
-        if (response.ok) {
-            currentSettings = await response.json();
-        } else {
-            currentSettings = {};
-        }
+        const url = URL.createObjectURL(file);
+        const box = $(target);
+        box.innerHTML = "";
+
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "Preview";
+
+        box.appendChild(img);
     }
 
-    $("backgroundFile").addEventListener("change", event => {
-        previewFile(
-            event.target.files[0],
-            "backgroundPreview"
-        );
+    $("background").addEventListener("change", event => {
+        preview(event.target.files[0], "backgroundPreview");
     });
 
-    $("profileFile").addEventListener("change", event => {
-        previewFile(
-            event.target.files[0],
-            "profilePreview"
-        );
+    $("profile").addEventListener("change", event => {
+        preview(event.target.files[0], "profilePreview");
     });
 
-    $("connectButton").addEventListener("click", async () => {
-        const token = $("githubToken").value.trim();
+    $("connect").addEventListener("click", async () => {
+        const entered = $("token").value.trim();
 
-        if (!token) {
-            showStatus("Please enter your GitHub token.", true);
+        if (!entered) {
+            status("Enter your GitHub token first.", true);
             return;
         }
 
-        githubToken = token;
-
-        const button = $("connectButton");
-        button.disabled = true;
+        token = entered;
+        $("connect").disabled = true;
 
         try {
-            const user = await apiRequest("GET", "/contents");
-
+            await request("GET", "/contents");
             await loadSettings();
 
-            showStatus(
-                "GitHub connection successful.\n" +
-                "Repository access verified.\n" +
-                "Existing site settings loaded."
-            );
-
-            button.textContent = "Connected";
+            status("GitHub connected successfully.\nSettings loaded.");
+            $("connect").textContent = "Connected";
 
         } catch (error) {
-            githubToken = "";
-            button.textContent = "Connect to GitHub";
-
-            showStatus(error.message, true);
+            token = "";
+            status(error.message, true);
+            $("connect").textContent = "Connect to GitHub";
 
         } finally {
-            button.disabled = false;
+            $("connect").disabled = false;
         }
     });
-
-    // --------------------------------------------------------
-    // ATOMIC GITHUB COMMIT
-    // --------------------------------------------------------
 
     async function publishFiles(files) {
 
         for (let attempt = 1; attempt <= 5; attempt++) {
 
-            showStatus(
-                `Publishing attempt ${attempt}/5...\nPreparing GitHub files.`
-            );
-
             try {
+                status(`Publishing attempt ${attempt}/5...`);
 
-                const ref = await apiRequest(
+                const ref = await request(
                     "GET",
                     `/git/ref/heads/${BRANCH}`
                 );
 
                 const parentSha = ref.object.sha;
 
-                const parentCommit = await apiRequest(
+                const parent = await request(
                     "GET",
                     `/git/commits/${parentSha}`
                 );
 
-                const baseTree = parentCommit.tree.sha;
-
-                const treeEntries = [];
+                const entries = [];
 
                 for (const [path, content] of Object.entries(files)) {
 
-                    const blob = await apiRequest(
+                    const blob = await request(
                         "POST",
                         "/git/blobs",
                         {
-                            content: content,
+                            content,
                             encoding: "base64"
                         }
                     );
 
-                    treeEntries.push({
+                    entries.push({
                         path,
                         mode: "100644",
                         type: "blob",
@@ -520,26 +388,26 @@ footer {
                     });
                 }
 
-                const tree = await apiRequest(
+                const tree = await request(
                     "POST",
                     "/git/trees",
                     {
-                        base_tree: baseTree,
-                        tree: treeEntries
+                        base_tree: parent.tree.sha,
+                        tree: entries
                     }
                 );
 
-                const commit = await apiRequest(
+                const commit = await request(
                     "POST",
                     "/git/commits",
                     {
-                        message: "Update BLUCKY PRIME website settings and images",
+                        message: "Update BLUCKY PRIME website images",
                         tree: tree.sha,
                         parents: [parentSha]
                     }
                 );
 
-                await apiRequest(
+                await request(
                     "PATCH",
                     `/git/refs/heads/${BRANCH}`,
                     {
@@ -552,20 +420,19 @@ footer {
 
             } catch (error) {
 
-                const message = error.message || "";
+                const message = error.message.toLowerCase();
 
                 if (
                     attempt < 5 &&
                     (
                         message.includes("409") ||
                         message.includes("422") ||
-                        message.toLowerCase().includes("conflict")
+                        message.includes("conflict")
                     )
                 ) {
                     await new Promise(resolve =>
                         setTimeout(resolve, attempt * 1500)
                     );
-
                     continue;
                 }
 
@@ -576,111 +443,68 @@ footer {
         throw new Error("Publishing failed after five attempts.");
     }
 
-    // --------------------------------------------------------
-    // PUBLISH SELECTED IMAGES
-    // --------------------------------------------------------
+    $("publish").addEventListener("click", async () => {
 
-    $("publishButton").addEventListener("click", async () => {
-
-        if (!githubToken) {
-            showStatus(
-                "Connect to GitHub before publishing.",
-                true
-            );
+        if (!token) {
+            status("Connect to GitHub before publishing.", true);
             return;
         }
 
-        const backgroundFile =
-            $("backgroundFile").files[0];
+        const bg = $("background").files[0];
+        const profile = $("profile").files[0];
 
-        const profileFile =
-            $("profileFile").files[0];
-
-        if (!backgroundFile && !profileFile) {
-            showStatus(
-                "Please select at least one image to publish.",
-                true
-            );
+        if (!bg && !profile) {
+            status("Select at least one image.", true);
             return;
         }
 
-        const button = $("publishButton");
-        button.disabled = true;
+        $("publish").disabled = true;
 
         try {
-
             await loadSettings();
 
             const files = {};
 
-            // Background image
-            if (backgroundFile) {
-
-                const extension = getExtension(backgroundFile);
-
+            if (bg) {
                 const path =
-                    `public/images/background.${extension}`;
+                    `public/images/background.${extension(bg)}`;
 
-                files[path] =
-                    await readFileAsBase64(backgroundFile);
-
-                currentSettings.background_image = path;
+                files[path] = await fileBase64(bg);
+                settings.background_image = path;
             }
 
-            // Profile image
-            if (profileFile) {
-
-                const extension = getExtension(profileFile);
-
+            if (profile) {
                 const path =
-                    `public/images/profile.${extension}`;
+                    `public/images/profile.${extension(profile)}`;
 
-                files[path] =
-                    await readFileAsBase64(profileFile);
-
-                currentSettings.profile_image = path;
+                files[path] = await fileBase64(profile);
+                settings.profile_image = path;
             }
-
-            // Settings JSON
-            const settingsJson = JSON.stringify(
-                currentSettings,
-                null,
-                2
-            );
 
             files["data/site-settings.json"] =
-                encodeText(settingsJson);
+                encodeText(JSON.stringify(settings, null, 2));
 
-            showStatus(
-                "Uploading selected files...\nPlease wait."
-            );
+            const commit = await publishFiles(files);
 
-            const commitSha = await publishFiles(files);
-
-            showStatus(
+            status(
                 "SUCCESS: Website changes published.\n\n" +
-                "Commit: " + commitSha + "\n\n" +
-                "GitHub Pages may take a short time to update.\n" +
-                "Website: https://bluckyprime.github.io/bluckyweb/"
+                "Commit: " + commit + "\n\n" +
+                "Website:\nhttps://bluckyprime.github.io/bluckyweb/\n\n" +
+                "GitHub Pages may take a short time to update."
             );
 
-            $("backgroundFile").value = "";
-            $("profileFile").value = "";
+            $("background").value = "";
+            $("profile").value = "";
 
         } catch (error) {
-
-            showStatus(
-                "PUBLISH FAILED\n\n" + error.message,
-                true
-            );
+            status("PUBLISH FAILED\n\n" + error.message, true);
 
         } finally {
-            button.disabled = false;
+            $("publish").disabled = false;
         }
     });
 
 })();
 </script>
-
 </body>
 </html>

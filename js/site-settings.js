@@ -8,50 +8,121 @@
         BASE + "data/site-settings.json?v=" + Date.now();
 
     // --------------------------------------------------------
-    // REMOVE OLD BACKGROUND SYSTEM
+    // REMOVE OLD BACKGROUND LAYERS
     // --------------------------------------------------------
 
-    function removeOldBackgrounds() {
-
-        // This is the important V5 fix.
-        // The old CSS .site-background element contains
-        // background.jpg in ::before and ::after.
-        // Remove it completely so it cannot cover the new PNG.
+    function removeOldLayers() {
 
         document
             .querySelectorAll(".site-background")
             .forEach(element => element.remove());
 
-        // Remove an older generated layer if one exists.
-        const previousLayer = document.getElementById(
+        const previous = document.getElementById(
             "blucky-background-layer"
         );
 
-        if (previousLayer) {
-            previousLayer.remove();
-        }
+        if (previous) previous.remove();
     }
 
-    // Remove old background as early as possible.
-    removeOldBackgrounds();
+    removeOldLayers();
 
     // --------------------------------------------------------
-    // CREATE NEW BACKGROUND LAYER
+    // TEXT VISIBILITY / CONTRAST
+    // --------------------------------------------------------
+
+    function applyTextVisibility() {
+
+        if (document.getElementById("blucky-v6-visibility"))
+            return;
+
+        const style = document.createElement("style");
+
+        style.id = "blucky-v6-visibility";
+
+        style.textContent = `
+            html {
+                background: #0b1224 !important;
+            }
+
+            body {
+                color: #f4f7ff !important;
+                background: transparent !important;
+                isolation: isolate;
+            }
+
+            /* Main headings */
+            h1, h2, h3, h4, h5, h6 {
+                color: #f7f9ff !important;
+                text-shadow: 0 1px 8px rgba(0,0,0,.18);
+            }
+
+            /* Normal text */
+            p, li, label, small, figcaption {
+                color: #dce5f5;
+            }
+
+            /* Strong / emphasized text */
+            strong, b {
+                color: #ffffff;
+            }
+
+            /* Links */
+            a {
+                color: #83b5ff;
+            }
+
+            a:hover {
+                color: #b5d4ff;
+            }
+
+            /* Secondary text */
+            .subtitle,
+            .description,
+            .muted,
+            .text-muted,
+            .section-description {
+                color: #bdcbe0 !important;
+            }
+
+            /* Navigation */
+            nav a,
+            header a {
+                color: #eaf1ff;
+            }
+
+            /* Form text */
+            input, textarea, select {
+                color: #f4f7ff;
+            }
+
+            /* Keep buttons readable */
+            button {
+                color: #ffffff;
+            }
+
+            /* Keep disabled text distinguishable */
+            button:disabled {
+                opacity: .65;
+            }
+        `;
+
+        document.head.appendChild(style);
+    }
+
+    // --------------------------------------------------------
+    // BACKGROUND IMAGE
     // --------------------------------------------------------
 
     function applyBackground(imagePath) {
 
-        if (!imagePath) {
-            return;
-        }
+        if (!imagePath) return;
 
-        removeOldBackgrounds();
+        removeOldLayers();
 
         const html = document.documentElement;
         const body = document.body;
 
         html.style.background = "#0b1224";
-
         body.style.background = "transparent";
         body.style.isolation = "isolate";
 
@@ -67,7 +138,7 @@
             zIndex: "-1",
             overflow: "hidden",
             pointerEvents: "none",
-            background: "transparent"
+            background: "#0b1224"
         });
 
         const image = document.createElement("img");
@@ -86,22 +157,23 @@
             height: "100%",
             objectFit: "contain",
             objectPosition: "center center",
-            opacity: "0.96",
-            filter:
-                "drop-shadow(0 0 22px rgba(35, 110, 255, 0.28)) " +
-                "drop-shadow(0 0 58px rgba(20, 75, 190, 0.18))"
+
+            // V6: faint background, reduced brightness
+            opacity: "0.32",
+            filter: "brightness(0.65)",
+
+            // No strong glow that competes with text
+            transform: "none"
         });
 
         image.onerror = () => {
             console.warn(
-                "BLUCKY background image could not be loaded:",
+                "Background image failed to load:",
                 image.src
             );
         };
 
         layer.appendChild(image);
-
-        // First child: stays behind the page content.
         body.prepend(layer);
     }
 
@@ -111,13 +183,11 @@
 
     function applyProfileImage(imagePath) {
 
-        if (!imagePath) {
-            return;
-        }
+        if (!imagePath) return;
 
         const cleanPath = String(imagePath).replace(/^\/+/, "");
 
-        const imageUrl =
+        const url =
             BASE + cleanPath + "?v=" + Date.now();
 
         const selectors = [
@@ -131,7 +201,7 @@
         document
             .querySelectorAll(selectors.join(","))
             .forEach(image => {
-                image.src = imageUrl;
+                image.src = url;
             });
     }
 
@@ -140,6 +210,8 @@
     // --------------------------------------------------------
 
     async function loadSettings() {
+
+        applyTextVisibility();
 
         try {
 
@@ -163,17 +235,13 @@
                 applyProfileImage(settings.profile_image);
             }
 
-            console.log("BLUCKY site settings loaded.");
+            console.log("BLUCKY PRIME V6 settings loaded.");
 
         } catch (error) {
 
-            console.error(
-                "BLUCKY settings error:",
-                error
-            );
+            console.error("BLUCKY settings error:", error);
 
-            // Keep a clean dark background if settings fail.
-            removeOldBackgrounds();
+            removeOldLayers();
 
             document.documentElement.style.background = "#0b1224";
             document.body.style.background = "transparent";
