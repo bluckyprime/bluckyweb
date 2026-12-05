@@ -1,155 +1,169 @@
 
 (() => {
-
     "use strict";
 
     const BASE = "/bluckyweb/";
 
-    async function loadSiteSettings() {
+    const SETTINGS_URL =
+        BASE + "data/site-settings.json?v=" + Date.now();
+
+    // --------------------------------------------------------
+    // REMOVE OLD BACKGROUND SYSTEM
+    // --------------------------------------------------------
+
+    function removeOldBackgrounds() {
+
+        // This is the important V5 fix.
+        // The old CSS .site-background element contains
+        // background.jpg in ::before and ::after.
+        // Remove it completely so it cannot cover the new PNG.
+
+        document
+            .querySelectorAll(".site-background")
+            .forEach(element => element.remove());
+
+        // Remove an older generated layer if one exists.
+        const previousLayer = document.getElementById(
+            "blucky-background-layer"
+        );
+
+        if (previousLayer) {
+            previousLayer.remove();
+        }
+    }
+
+    // Remove old background as early as possible.
+    removeOldBackgrounds();
+
+    // --------------------------------------------------------
+    // CREATE NEW BACKGROUND LAYER
+    // --------------------------------------------------------
+
+    function applyBackground(imagePath) {
+
+        if (!imagePath) {
+            return;
+        }
+
+        removeOldBackgrounds();
+
+        const html = document.documentElement;
+        const body = document.body;
+
+        html.style.background = "#0b1224";
+
+        body.style.background = "transparent";
+        body.style.isolation = "isolate";
+
+        const layer = document.createElement("div");
+
+        layer.id = "blucky-background-layer";
+
+        Object.assign(layer.style, {
+            position: "fixed",
+            inset: "0",
+            width: "100%",
+            height: "100%",
+            zIndex: "-1",
+            overflow: "hidden",
+            pointerEvents: "none",
+            background: "transparent"
+        });
+
+        const image = document.createElement("img");
+
+        const cleanPath = String(imagePath).replace(/^\/+/, "");
+
+        image.src =
+            BASE + cleanPath + "?v=" + Date.now();
+
+        image.alt = "";
+
+        Object.assign(image.style, {
+            position: "absolute",
+            inset: "0",
+            width: "100%",
+            height: "100%",
+            objectFit: "contain",
+            objectPosition: "center center",
+            opacity: "0.96",
+            filter:
+                "drop-shadow(0 0 22px rgba(35, 110, 255, 0.28)) " +
+                "drop-shadow(0 0 58px rgba(20, 75, 190, 0.18))"
+        });
+
+        image.onerror = () => {
+            console.warn(
+                "BLUCKY background image could not be loaded:",
+                image.src
+            );
+        };
+
+        layer.appendChild(image);
+
+        // First child: stays behind the page content.
+        body.prepend(layer);
+    }
+
+    // --------------------------------------------------------
+    // OPTIONAL PROFILE IMAGE
+    // --------------------------------------------------------
+
+    function applyProfileImage(imagePath) {
+
+        if (!imagePath) {
+            return;
+        }
+
+        const cleanPath = String(imagePath).replace(/^\/+/, "");
+
+        const imageUrl =
+            BASE + cleanPath + "?v=" + Date.now();
+
+        const selectors = [
+            "img[data-site-profile]",
+            "img.profile-image",
+            "img.profile-photo",
+            "#profileImage",
+            "#profile-image"
+        ];
+
+        document
+            .querySelectorAll(selectors.join(","))
+            .forEach(image => {
+                image.src = imageUrl;
+            });
+    }
+
+    // --------------------------------------------------------
+    // LOAD SETTINGS
+    // --------------------------------------------------------
+
+    async function loadSettings() {
 
         try {
 
-            const response = await fetch(
-                BASE + "data/site-settings.json?v=" + Date.now(),
-                { cache: "no-store" }
-            );
+            const response = await fetch(SETTINGS_URL, {
+                cache: "no-store"
+            });
 
             if (!response.ok) {
-                throw new Error("Settings could not be loaded.");
+                throw new Error(
+                    "Settings request failed: " + response.status
+                );
             }
 
             const settings = await response.json();
 
-            // PROFILE IMAGE
-            if (settings.profile_image) {
-
-                const profileURL =
-                    BASE + settings.profile_image;
-
-                document.querySelectorAll(
-                    ".profile-trigger img, .profile-expanded img"
-                ).forEach(img => {
-
-                    img.src = profileURL;
-                    img.style.objectFit = "contain";
-
-                });
-
-            }
-
-            // REMOVE OLD DYNAMIC BACKGROUND STYLE
-            const oldStyle = document.getElementById(
-                "blucky-dynamic-background"
-            );
-
-            if (oldStyle) {
-                oldStyle.remove();
-            }
-
-            // REMOVE OLD BACKGROUND LAYER
-            const oldLayer = document.getElementById(
-                "blucky-background-layer"
-            );
-
-            if (oldLayer) {
-                oldLayer.remove();
-            }
-
-            // DARK BLUE BASE
-            document.documentElement.style.background =
-                "#0b1224";
-
-            document.body.style.background =
-                "#0b1224";
-
-            document.body.style.position = "relative";
-            document.body.style.isolation = "isolate";
-
-            // CREATE NEW BACKGROUND LAYER
             if (settings.background_image) {
-
-                const imageURL =
-                    BASE + settings.background_image;
-
-                const layer = document.createElement("div");
-
-                layer.id = "blucky-background-layer";
-
-                const image = document.createElement("img");
-
-                image.src = imageURL;
-                image.alt = "";
-
-                image.draggable = false;
-
-                layer.appendChild(image);
-
-                document.body.prepend(layer);
-
-                const style = document.createElement("style");
-
-                style.id = "blucky-dynamic-background";
-
-                style.textContent = `
-
-                    #blucky-background-layer {
-
-                        position: fixed;
-                        inset: 0;
-
-                        width: 100%;
-                        height: 100%;
-
-                        z-index: -1;
-
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-
-                        overflow: hidden;
-
-                        pointer-events: none;
-
-                        background: #0b1224;
-
-                    }
-
-                    #blucky-background-layer img {
-
-                        width: 100%;
-                        height: 100%;
-
-                        object-fit: contain;
-                        object-position: center;
-
-                        display: block;
-
-                        opacity: 1;
-
-                        filter:
-                            drop-shadow(
-                                0 0 18px rgba(65, 120, 255, 0.18)
-                            )
-                            drop-shadow(
-                                0 0 40px rgba(75, 75, 220, 0.10)
-                            );
-
-                    }
-
-                    html {
-                        background: #0b1224 !important;
-                    }
-
-                    body {
-                        background: transparent !important;
-                        isolation: isolate;
-                    }
-
-                `;
-
-                document.head.appendChild(style);
-
+                applyBackground(settings.background_image);
             }
+
+            if (settings.profile_image) {
+                applyProfileImage(settings.profile_image);
+            }
+
+            console.log("BLUCKY site settings loaded.");
 
         } catch (error) {
 
@@ -158,21 +172,23 @@
                 error
             );
 
-        }
+            // Keep a clean dark background if settings fail.
+            removeOldBackgrounds();
 
+            document.documentElement.style.background = "#0b1224";
+            document.body.style.background = "transparent";
+            document.body.style.isolation = "isolate";
+        }
     }
 
     if (document.readyState === "loading") {
-
         document.addEventListener(
             "DOMContentLoaded",
-            loadSiteSettings
+            loadSettings,
+            { once: true }
         );
-
     } else {
-
-        loadSiteSettings();
-
+        loadSettings();
     }
 
 })();
