@@ -3,192 +3,382 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#09090f">
-  <meta name="description" content="BLUCKY PRIME — Independent web developer creating modern websites and digital experiences.">
-  <title>BLUCKY PRIME | Web Developer</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/responsive.css">
-  <link rel="stylesheet" href="css/animations.css">
+  <meta name="theme-color" content="#07152e">
+  <meta name="description" content="BLUCKY — Independent developer building modern digital experiences.">
+  <title>BLUCKY — Digital Creator & Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
+<div class="ambient ambient-one"></div>
+<div class="ambient ambient-two"></div>
+
 <header class="header">
-  <a href="index.html" class="logo">BLUCKY<span>.</span></a>
+  <div class="header-inner">
 
-  <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
-    <span></span><span></span><span></span>
-  </button>
+    <div class="brand-group">
 
-  <nav class="navigation" id="navigation">
-    <a href="#home">Home</a>
-    <a href="#services">Services</a>
-    <a href="pages/projects.html">Projects</a>
-    <a href="pages/about.html">About</a>
-    <a href="pages/contact.html" class="nav-contact">Contact</a>
-  </nav>
+      <button class="profile-trigger" id="profileTrigger"
+              aria-label="Open BLUCKY profile"
+              aria-expanded="false">
+        <img src="public/images/profile.jpg" alt="BLUCKY profile">
+        <span class="profile-indicator"></span>
+      </button>
+
+      <a href="#home" class="brand">
+        BLUCKY<span class="brand-dot">.</span>
+      </a>
+    </div>
+
+    <nav class="navigation" id="navigation">
+      <a href="#home" class="nav-link active">Home</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="#skills" class="nav-link">Skills</a>
+      <a href="#projects" class="nav-link">Projects</a>
+      <a href="#services" class="nav-link">Services</a>
+      <a href="#contact" class="nav-link nav-contact">Let's Talk <span>↗</span></a>
+    </nav>
+
+    <button class="menu-toggle" id="menuToggle"
+            aria-label="Toggle navigation">
+      <span></span><span></span>
+    </button>
+
+  </div>
 </header>
+
+<!-- PROFILE EXPANSION -->
+
+<div class="profile-overlay" id="profileOverlay">
+  <div class="profile-card" id="profileCard">
+
+    <button class="profile-close" id="profileClose"
+            aria-label="Close profile">×</button>
+
+    <div class="profile-cover"></div>
+
+    <div class="profile-content">
+      <img class="profile-large"
+           src="public/images/profile.jpg"
+           alt="BLUCKY">
+
+      <div class="profile-name">
+        <h2>BLUCKY<span>.</span></h2>
+        <p>Independent Digital Creator</p>
+      </div>
+
+      <div class="profile-divider"></div>
+
+      <p class="profile-description">
+        Building ideas into digital experiences.
+        Exploring technology, development and creative possibilities.
+      </p>
+
+      <div class="profile-tags">
+        <span>Developer</span>
+        <span>Creator</span>
+        <span>Technology</span>
+      </div>
+
+      <a href="#contact" class="profile-action" id="profileContact">
+        Connect with me <span>↗</span>
+      </a>
+    </div>
+  </div>
+</div>
 
 <main>
 
-<section class="hero" id="home">
-  <div class="hero-content">
-    <p class="eyebrow">INDEPENDENT WEB DEVELOPER</p>
+<!-- HERO -->
 
-    <h1>Building digital<br>
-      experiences that<br>
-      <span>make an impact.</span>
+<section class="hero" id="home">
+
+  <div class="hero-background"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-content">
+
+    <div class="eyebrow">
+      <span class="live-dot"></span>
+      INDEPENDENT DIGITAL CREATOR
+    </div>
+
+    <h1>
+      Turning ideas<br>
+      into <span class="gradient-text">reality.</span>
     </h1>
 
     <p class="hero-description">
-      I design and develop modern websites and web experiences
-      with a focus on functionality, performance and visual quality.
+      I build modern digital experiences through technology,
+      creativity and continuous exploration.
     </p>
 
-    <div class="hero-actions">
-      <a href="pages/projects.html" class="btn btn-primary">Explore My Work ↗</a>
-      <a href="pages/contact.html" class="btn btn-secondary">Let's Talk</a>
+    <div class="hero-buttons">
+      <a href="#projects" class="button button-primary">
+        Explore My Work <span>↗</span>
+      </a>
+
+      <a href="#about" class="button button-secondary">
+        Discover BLUCKY
+      </a>
+    </div>
+
+    <div class="hero-bottom">
+      <div class="hero-stat">
+        <strong>01</strong>
+        <span>Independent Creator</span>
+      </div>
+      <div class="hero-stat">
+        <strong>∞</strong>
+        <span>Ideas to Explore</span>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="hero-side-label">CREATING BEYOND LIMITS — 2026</div>
+</section>
+
+<!-- ABOUT -->
+
+<section class="section" id="about">
+  <div class="section-container">
+
+    <div class="section-heading">
+      <span class="section-label">01 / ABOUT</span>
+      <h2>More than just<br><span class="gradient-text">an idea.</span></h2>
+    </div>
+
+    <div class="about-grid">
+
+      <div class="about-main glass">
+        <div class="mini-symbol">BP</div>
+        <h3>I'm BLUCKY.</h3>
+        <p>
+          An independent developer and digital creator focused on
+          building useful, modern and meaningful digital products.
+        </p>
+        <p>
+          I believe great things start with curiosity, experimentation
+          and the courage to turn an idea into something real.
+        </p>
+      </div>
+
+      <div class="about-side">
+        <div class="info-card glass">
+          <span class="info-number">01</span>
+          <h3>Think</h3>
+          <p>Understanding problems and discovering opportunities.</p>
+        </div>
+        <div class="info-card glass">
+          <span class="info-number">02</span>
+          <h3>Build</h3>
+          <p>Transforming concepts into functional digital products.</p>
+        </div>
+        <div class="info-card glass">
+          <span class="info-number">03</span>
+          <h3>Evolve</h3>
+          <p>Learning, improving and pushing beyond limitations.</p>
+        </div>
+      </div>
+
     </div>
   </div>
+</section>
 
-  <div class="hero-visual">
-    <div class="visual-card">
-      <div class="visual-top">
-        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-        <span class="visual-label">DIGITAL CREATION</span>
+<!-- SKILLS -->
+
+<section class="section section-alt" id="skills">
+  <div class="section-container">
+
+    <div class="section-heading">
+      <span class="section-label">02 / CAPABILITIES</span>
+      <h2>Technology meets<br><span class="gradient-text">creativity.</span></h2>
+      <p class="section-intro">
+        Tools and technologies I use to bring digital ideas to life.
+      </p>
+    </div>
+
+    <div class="skills-grid">
+      <div class="skill-card glass">
+        <span class="skill-icon">⌘</span>
+        <h3>Web Development</h3>
+        <p>Building responsive and modern web experiences.</p>
+        <div class="skill-tags">
+          <span>HTML</span><span>CSS</span><span>JavaScript</span>
+        </div>
       </div>
-      <div class="visual-center">
-        <span class="bp-mark">bp</span>
-        <p>Ideas into reality.</p>
+
+      <div class="skill-card glass">
+        <span class="skill-icon">✳</span>
+        <h3>AI & Technology</h3>
+        <p>Exploring AI-powered applications and intelligent systems.</p>
+        <div class="skill-tags">
+          <span>AI</span><span>Automation</span><span>APIs</span>
+        </div>
       </div>
-      <div class="visual-bottom">
-        <span>DESIGN</span><span>DEVELOPMENT</span><span>INNOVATION</span>
+
+      <div class="skill-card glass">
+        <span class="skill-icon">◈</span>
+        <h3>Software Projects</h3>
+        <p>Designing and developing practical digital solutions.</p>
+        <div class="skill-tags">
+          <span>Python</span><span>Android</span><span>GitHub</span>
+        </div>
+      </div>
+
+      <div class="skill-card glass">
+        <span class="skill-icon">✧</span>
+        <h3>Creative Development</h3>
+        <p>Combining visual identity, interaction and technology.</p>
+        <div class="skill-tags">
+          <span>UI/UX</span><span>Branding</span><span>Design</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="intro section">
-  <p class="eyebrow">WHAT I DO</p>
-  <h2>Turning ideas into<br><span>functional websites.</span></h2>
-  <p class="section-description">
-    From simple landing pages to interactive web applications,
-    I create digital solutions designed around real needs.
-  </p>
-</section>
+<!-- PROJECTS -->
 
-<section class="services section" id="services">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">MY SERVICES</p>
-      <h2>What I can <span>build.</span></h2>
+<section class="section" id="projects">
+  <div class="section-container">
+
+    <div class="section-heading">
+      <span class="section-label">03 / SELECTED WORK</span>
+      <h2>Ideas in<br><span class="gradient-text">motion.</span></h2>
     </div>
-    <a href="pages/services.html" class="text-link">View all services ↗</a>
-  </div>
 
-  <div class="service-grid">
-    <article class="service-card">
-      <span class="service-number">01</span>
-      <div class="service-icon">⌘</div>
-      <h3>Website Development</h3>
-      <p>Modern, responsive websites built for different devices and screen sizes.</p>
-    </article>
+    <div class="projects-grid">
 
-    <article class="service-card">
-      <span class="service-number">02</span>
-      <div class="service-icon">◈</div>
-      <h3>Landing Pages</h3>
-      <p>Focused landing pages designed to communicate ideas and encourage action.</p>
-    </article>
+      <article class="project-card project-featured">
+        <div class="project-art art-one">
+          <div class="art-orbit"></div>
+          <div class="art-center">BP</div>
+        </div>
+        <div class="project-info">
+          <span class="project-type">01 / BRAND & PLATFORM</span>
+          <h3>BLUCKY</h3>
+          <p>A personal digital identity and development portfolio.</p>
+          <span class="project-status">Personal Platform</span>
+        </div>
+      </article>
 
-    <article class="service-card">
-      <span class="service-number">03</span>
-      <div class="service-icon">⌬</div>
-      <h3>Web Applications</h3>
-      <p>Interactive web experiences with useful features and practical functionality.</p>
-    </article>
-  </div>
-</section>
+      <article class="project-card">
+        <div class="project-art art-two">
+          <div class="art-center art-nexi">NEXI</div>
+        </div>
+        <div class="project-info">
+          <span class="project-type">02 / AI & CREATIVE TECH</span>
+          <h3>NEXORA</h3>
+          <p>Exploring intelligent applications and creative technology.</p>
+          <span class="project-status">In Development</span>
+        </div>
+      </article>
 
-<section class="projects-preview section">
-  <div class="section-heading">
-    <div>
-      <p class="eyebrow">SELECTED WORK</p>
-      <h2>Projects & <span>experiments.</span></h2>
+      <article class="project-card">
+        <div class="project-art art-three">
+          <div class="art-center">⌘</div>
+        </div>
+        <div class="project-info">
+          <span class="project-type">03 / SOFTWARE</span>
+          <h3>VortexDL</h3>
+          <p>A mobile-focused downloader application project.</p>
+          <span class="project-status">Development Project</span>
+        </div>
+      </article>
+
     </div>
-    <a href="pages/projects.html" class="text-link">All projects ↗</a>
-  </div>
-
-  <div class="project-grid">
-    <article class="project-card">
-      <div class="project-cover cover-one">
-        <span>01 / WEB EXPERIENCE</span>
-        <strong>NEXI SOCIAL HUB</strong>
-      </div>
-      <div class="project-info">
-        <div><h3>NEXI Social Hub</h3><p>Social media hub concept</p></div>
-        <span class="project-tag">DEMO / CONCEPT</span>
-      </div>
-    </article>
-
-    <article class="project-card">
-      <div class="project-cover cover-two">
-        <span>02 / DIGITAL PLATFORM</span>
-        <strong>COMING NEXT</strong>
-      </div>
-      <div class="project-info">
-        <div><h3>Future Project</h3><p>More work coming soon</p></div>
-        <span class="project-tag">IN PROGRESS</span>
-      </div>
-    </article>
   </div>
 </section>
 
-<section class="process section">
-  <p class="eyebrow">HOW I WORK</p>
-  <h2>From idea to <span>reality.</span></h2>
-  <div class="process-grid">
-    <div><span>01</span><h3>Understand</h3><p>Understand the idea, goals and requirements.</p></div>
-    <div><span>02</span><h3>Plan & Design</h3><p>Plan the structure and visual direction.</p></div>
-    <div><span>03</span><h3>Develop</h3><p>Build and refine the website.</p></div>
-    <div><span>04</span><h3>Deliver</h3><p>Test the experience and prepare for launch.</p></div>
+<!-- SERVICES -->
+
+<section class="section section-alt" id="services">
+  <div class="section-container">
+
+    <div class="section-heading">
+      <span class="section-label">04 / SERVICES</span>
+      <h2>Let's build<br><span class="gradient-text">something great.</span></h2>
+    </div>
+
+    <div class="services-list">
+
+      <div class="service-row">
+        <span class="service-index">01</span>
+        <div>
+          <h3>Website Development</h3>
+          <p>Modern, responsive and professional websites.</p>
+        </div>
+        <span class="service-arrow">↗</span>
+      </div>
+
+      <div class="service-row">
+        <span class="service-index">02</span>
+        <div>
+          <h3>Landing Pages</h3>
+          <p>Clean and engaging pages for products and businesses.</p>
+        </div>
+        <span class="service-arrow">↗</span>
+      </div>
+
+      <div class="service-row">
+        <span class="service-index">03</span>
+        <div>
+          <h3>UI Implementation</h3>
+          <p>Turning visual concepts into working interfaces.</p>
+        </div>
+        <span class="service-arrow">↗</span>
+      </div>
+
+    </div>
   </div>
 </section>
 
-<section class="about-preview section">
-  <div>
-    <p class="eyebrow">ABOUT BLUCKY</p>
-    <h2>Independent creator.<br><span>Driven by curiosity.</span></h2>
-  </div>
-  <div>
-    <p>
-      BLUCKY is my personal creative and development identity.
-      I explore technology, design and programming to turn ideas
-      into useful digital experiences.
-    </p>
-    <a href="pages/about.html" class="text-link">More about me ↗</a>
-  </div>
-</section>
+<!-- CONTACT -->
 
-<section class="contact-cta">
-  <p class="eyebrow">HAVE A PROJECT IN MIND?</p>
-  <h2>Let's build something<br><span>great together.</span></h2>
-  <a href="pages/contact.html" class="btn btn-primary">Start a Conversation ↗</a>
+<section class="section contact-section" id="contact">
+  <div class="section-container">
+
+    <div class="contact-panel glass">
+      <span class="section-label">05 / CONTACT</span>
+
+      <h2>Have an idea?<br>
+        <span class="gradient-text">Let's make it real.</span>
+      </h2>
+
+      <p>
+        Have a project in mind or want to work together?
+        Let's start a conversation.
+      </p>
+
+      <a href="mailto:hello@blucky.dev" class="button button-primary">
+        Get in Touch <span>↗</span>
+      </a>
+
+      <span class="contact-note">
+        Email address can be updated when your business email is ready.
+      </span>
+    </div>
+
+  </div>
 </section>
 
 </main>
 
 <footer class="footer">
-  <a href="index.html" class="logo">BLUCKY<span>.</span></a>
-  <p>Independent web developer & digital creator.</p>
-  <div class="footer-links">
-    <a href="pages/projects.html">Projects</a>
-    <a href="pages/about.html">About</a>
-    <a href="pages/contact.html">Contact</a>
+  <div class="footer-inner">
+    <a href="#home" class="footer-brand">BLUCKY<span>.</span></a>
+    <p>Independent Creator. Building beyond limits.</p>
+    <span>© 2026 BLUCKY. All rights reserved.</span>
   </div>
-  <small>© <span id="year"></span> BLUCKY PRIME. All rights reserved.</small>
 </footer>
 
-<script src="js/main.js"></script>
-<script src="js/navigation.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
