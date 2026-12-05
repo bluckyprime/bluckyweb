@@ -142,41 +142,86 @@
   
 
 
-  <div class="hero-visual bp-neon-hero">
+  
+<div class="hero-visual bp-temple-hero">
 
-    <div class="visual-card bp-game-card">
+  <div class="visual-card bp-temple-card">
 
-      <div class="bp-game-heading">
-        <div class="bp-game-brand">
-          <span class="bp-game-dot"></span>
-          <span>BLUCKY PRIME</span>
-        </div>
+    <div class="bp-temple-heading">
 
-        <span class="bp-game-version">MINI GAME / V1</span>
+      <div class="bp-temple-brand">
+        <span class="bp-temple-dot"></span>
+        <span>BLUCKY PRIME</span>
       </div>
 
-      <div class="bp-game-title">
-        <strong>NEON <span>ESCAPE</span></strong>
-        <small>ENTER THE DIGITAL CITY</small>
-      </div>
+      <span class="bp-temple-version">
+        CLASSIC GAME
+      </span>
 
-      <iframe
-        class="bp-neon-game-frame"
-        src="games/neon-escape/index.html"
-        title="BLUCKY PRIME Neon Escape game"
-        loading="eager"
-        scrolling="no"
-        allow="fullscreen">
-      </iframe>
+    </div>
 
-      <div class="bp-game-footer">
-        <span>✦ PLAY THE MINI GAME</span>
-        <span>POWERED BY BP</span>
+    <div class="bp-temple-title">
+      <strong>TEMPLE <span>RUN</span></strong>
+      <small>RUN INTO THE UNKNOWN</small>
+    </div>
+
+    <div class="bp-temple-toolbar">
+
+      <span class="bp-temple-status">
+        <span class="bp-temple-live-dot"></span>
+        BROWSER GAME
+      </span>
+
+      <div class="bp-temple-actions">
+
+        <a
+          href="https://templerun.co.uk/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bp-temple-open">
+          Open ↗
+        </a>
+
+        <button
+          type="button"
+          id="bpTempleFullscreen"
+          class="bp-temple-fullscreen"
+          aria-label="Enter fullscreen">
+          ⛶
+        </button>
+
       </div>
 
     </div>
 
+    <div class="bp-temple-player" id="bpTemplePlayer">
+
+      <iframe
+        id="bpTempleFrame"
+        src="https://templerun.co.uk/"
+        title="Temple Run browser game"
+        loading="eager"
+        allow="fullscreen; autoplay; gamepad"
+        allowfullscreen
+        scrolling="yes"
+        referrerpolicy="strict-origin-when-cross-origin">
+      </iframe>
+
+    </div>
+
+    <div class="bp-temple-footer">
+      <span>PLAY TEMPLE RUN</span>
+      <span>EXTERNAL GAME</span>
+    </div>
+
+    <p class="bp-temple-hint">
+      If the game does not load here, use Open to play directly.
+    </p>
+
   </div>
+
+</div>
+
 
 </section>
 
@@ -554,6 +599,99 @@
     button.textContent =
       document.fullscreenElement ? "×" : "⛶";
   });
+})();
+</script>
+
+
+<script>
+/* BLUCKY TEMPLE RUN FULLSCREEN V1 */
+(function () {
+  "use strict";
+
+  const button = document.getElementById(
+    "bpTempleFullscreen"
+  );
+
+  const player = document.getElementById(
+    "bpTemplePlayer"
+  );
+
+  const frame = document.getElementById(
+    "bpTempleFrame"
+  );
+
+  if (!button || !player || !frame) return;
+
+  button.addEventListener("click", async function () {
+
+    try {
+
+      if (
+        document.fullscreenElement ||
+        document.webkitFullscreenElement
+      ) {
+        if (document.exitFullscreen) {
+          await document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+        return;
+      }
+
+      if (player.requestFullscreen) {
+        await player.requestFullscreen();
+      } else if (player.webkitRequestFullscreen) {
+        player.webkitRequestFullscreen();
+      } else {
+        window.open(
+          "https://templerun.co.uk/",
+          "_blank",
+          "noopener"
+        );
+      }
+
+    } catch (error) {
+
+      console.warn(
+        "Temple Run fullscreen unavailable:",
+        error
+      );
+
+      window.open(
+        "https://templerun.co.uk/",
+        "_blank",
+        "noopener"
+      );
+
+    }
+
+  });
+
+  function updateButton() {
+
+    const active =
+      document.fullscreenElement ||
+      document.webkitFullscreenElement;
+
+    button.textContent = active ? "×" : "⛶";
+
+    button.setAttribute(
+      "aria-label",
+      active ? "Exit fullscreen" : "Enter fullscreen"
+    );
+
+  }
+
+  document.addEventListener(
+    "fullscreenchange",
+    updateButton
+  );
+
+  document.addEventListener(
+    "webkitfullscreenchange",
+    updateButton
+  );
+
 })();
 </script>
 
