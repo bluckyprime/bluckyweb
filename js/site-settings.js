@@ -6,12 +6,14 @@
     try{
 
         const response = await fetch(
-            BASE + "data/site-settings.json?v=" + Date.now()
+            BASE + "data/site-settings.json?v=" + Date.now(),
+            {cache:"no-store"}
         );
 
         if(!response.ok) return;
 
         const settings = await response.json();
+
 
         // PROFILE IMAGE
         if(settings.profile_image){
@@ -30,6 +32,7 @@
             });
 
         }
+
 
         // BACKGROUND IMAGE
         if(settings.background_image){
