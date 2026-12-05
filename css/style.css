@@ -1082,3 +1082,238 @@ html.bp-ready body {
     font-size: 17px;
   }
 }
+
+
+
+/* ==========================================================
+   BLUCKY PRIME — TEMPLE RUN EMBED V1
+   ========================================================== */
+
+.bp-temple-hero {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.bp-temple-card {
+  width: 100%;
+  max-width: 560px;
+  min-height: 560px;
+  aspect-ratio: auto;
+  padding: 17px;
+  gap: 12px;
+  justify-content: flex-start;
+
+  background:
+    radial-gradient(
+      circle at 50% 45%,
+      rgba(150, 100, 35, .20),
+      transparent 58%
+    ),
+    linear-gradient(
+      145deg,
+      #302516,
+      #101a20 78%
+    );
+
+  border-color: rgba(210, 160, 85, .35);
+
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, .30),
+    inset 0 0 35px rgba(190, 135, 55, .06);
+}
+
+.bp-temple-heading,
+.bp-temple-brand,
+.bp-temple-toolbar,
+.bp-temple-actions,
+.bp-temple-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bp-temple-brand {
+  justify-content: flex-start;
+  gap: 8px;
+  color: #f2e5ce;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.bp-temple-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d9a44d;
+  box-shadow: 0 0 12px #d9a44d;
+}
+
+.bp-temple-version {
+  color: #bda77f;
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.bp-temple-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bp-temple-title strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 21px;
+  color: #fff4df;
+  letter-spacing: -.5px;
+}
+
+.bp-temple-title strong span {
+  color: #d7a34d;
+}
+
+.bp-temple-title small {
+  color: #c3ad89;
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+
+.bp-temple-toolbar {
+  min-height: 42px;
+  padding: 6px 9px;
+  gap: 10px;
+  border: 1px solid rgba(215, 163, 77, .18);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, .22);
+}
+
+.bp-temple-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e6d6b8;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.bp-temple-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #43d69a;
+  box-shadow: 0 0 9px rgba(67, 214, 154, .6);
+}
+
+.bp-temple-actions {
+  gap: 7px;
+}
+
+.bp-temple-open,
+.bp-temple-fullscreen {
+  min-height: 30px;
+  padding: 5px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid rgba(215, 163, 77, .3);
+  border-radius: 7px;
+
+  background: #392d1c;
+  color: #fff3dd !important;
+
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bp-temple-open:hover,
+.bp-temple-fullscreen:hover {
+  background: #594326;
+}
+
+.bp-temple-player {
+  position: relative;
+  width: 100%;
+  height: 390px;
+  min-height: 300px;
+  overflow: hidden;
+
+  border: 1px solid rgba(215, 163, 77, .25);
+  border-radius: 11px;
+  background: #080d10;
+}
+
+.bp-temple-player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #080d10;
+}
+
+.bp-temple-player:fullscreen {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: #080d10;
+}
+
+.bp-temple-footer {
+  color: #c3ad89;
+  font-size: 8px;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.bp-temple-hint {
+  color: #bda77f;
+  font-size: 9px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+@media(max-width:800px) {
+  .bp-temple-hero {
+    justify-content: center;
+  }
+
+  .bp-temple-card {
+    max-width: 560px;
+    min-height: 530px;
+  }
+
+  .bp-temple-player {
+    height: 365px;
+  }
+}
+
+@media(max-width:480px) {
+  .bp-temple-card {
+    min-height: 500px;
+    padding: 13px;
+    border-radius: 17px;
+  }
+
+  .bp-temple-player {
+    height: 350px;
+    min-height: 300px;
+  }
+
+  .bp-temple-title strong {
+    font-size: 18px;
+  }
+
+  .bp-temple-status {
+    font-size: 8px;
+  }
+
+  .bp-temple-toolbar {
+    padding: 6px;
+  }
+}
