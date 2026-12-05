@@ -1,21 +1,18 @@
-# BLUCKY PRIME
+
+# BLUCKY PRIME V2
 
 Personal web development portfolio.
-
-## Purpose
-Showcase website development projects, experiments and services.
 
 ## Technology
 - HTML
 - CSS
 - JavaScript
 
-## Development
-This repository is developed using Google Colab and GitHub.
+## Features
+- Responsive portfolio
+- Interactive profile modal
+- Blue technology-inspired design
+- Full image background presentation
 
 ## Deployment
-GitHub Pages is used for development previews.
-Cloudflare Workers is reserved for the final production deployment.
-
-## Note
-Portfolio demo projects are identified as demos or concepts.
+Google Colab → GitHub API → GitHub Pages

@@ -3,35 +3,127 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050b18">
 <title>Contact | BLUCKY PRIME</title>
+
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/responsive.css">
 <link rel="stylesheet" href="../css/animations.css">
 </head>
+
 <body>
+
+<div class="site-background"></div>
+
 <header class="header">
-<a href="../index.html" class="logo">BLUCKY<span>.</span></a>
-<button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
-<nav class="navigation" id="navigation">
-<a href="../index.html">Home</a><a href="services.html">Services</a><a href="projects.html">Projects</a><a href="about.html">About</a><a href="contact.html" class="nav-contact">Contact</a>
-</nav>
+
+  <div class="brand-area">
+
+    <button class="profile-trigger"
+      id="profileTrigger"
+      aria-label="Open BLUCKY profile"
+      aria-expanded="false">
+
+      <img src="../public/images/profile.jpg"
+        alt="BLUCKY profile">
+    </button>
+
+    <a href="../index.html" class="logo">
+      BLUCKY<span>.</span>
+    </a>
+
+  </div>
+
+  <button class="menu-toggle" id="menuToggle"
+    aria-label="Toggle navigation">
+    <span></span><span></span><span></span>
+  </button>
+
+  <nav class="navigation" id="navigation">
+    <a href="../index.html">Home</a>
+    <a href="services.html">Services</a>
+    <a href="projects.html">Projects</a>
+    <a href="about.html">About</a>
+    <a href="contact.html" class="nav-contact">Contact</a>
+  </nav>
+
 </header>
+
 <main>
+
 <section class="page-hero">
-<p class="eyebrow">LET'S CONNECT</p>
-<h1>Have an idea?<br><span>Let's talk.</span></h1>
-<p>Have a website idea or a project in mind? Get in touch and tell me what you're looking to build.</p>
+
+  <p class="eyebrow">LET'S CONNECT</p>
+
+  <h1>Have an idea?<br><span>Let's talk.</span></h1>
+
+  <p>Have a website idea or project in mind? Get in touch and tell me what you're looking to build.</p>
+
 </section>
+
 <section class="content-section">
+
+
 <div class="content-card">
+
 <h2>Start a conversation.</h2>
-<p>Contact details will be added here soon.</p>
-<p>For now, you can explore my projects and services to learn more about my work.</p>
-<a href="projects.html" class="contact-method">Explore projects ↗</a>
+
+<p>
+Contact details will be added here soon.
+</p>
+
+<p>
+For now, explore my projects and services to learn more about my work.
+</p>
+
+<a href="projects.html" class="contact-method">
+Explore projects ↗
+</a>
+
 </div>
+
+
 </section>
+
 </main>
-<footer class="footer"><a href="../index.html" class="logo">BLUCKY<span>.</span></a><p>Independent web developer & digital creator.</p><small>© <span id="year"></span> BLUCKY PRIME.</small></footer>
-<script src="../js/main.js"></script><script src="../js/navigation.js"></script>
+
+<footer class="footer">
+
+  <a href="../index.html" class="logo">
+    BLUCKY<span>.</span>
+  </a>
+
+  <p>Independent web developer & digital creator.</p>
+
+  <div class="footer-links">
+    <a href="../index.html">Home</a>
+    <a href="projects.html">Projects</a>
+    <a href="about.html">About</a>
+    <a href="contact.html">Contact</a>
+  </div>
+
+  <small>© <span id="year"></span> BLUCKY PRIME.</small>
+
+</footer>
+
+<div class="profile-overlay" id="profileOverlay"
+  aria-hidden="true">
+
+  <button class="profile-close" id="profileClose"
+    aria-label="Close profile">×</button>
+
+  <div class="profile-expanded">
+    <img src="../public/images/profile.jpg"
+      alt="BLUCKY full profile">
+  </div>
+
+  <h2>BLUCKY<span>.</span></h2>
+  <p>Independent Creator & Developer</p>
+
+</div>
+
+<script src="../js/main.js"></script>
+<script src="../js/navigation.js"></script>
+
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Project data for future dynamic project rendering.
+
 const projects = [
   {
     title: "NEXI Social Hub",
