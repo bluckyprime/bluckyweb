@@ -1,6 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
+<script>
+(function () {
+  "use strict";
+
+  const BASE = "/bluckyweb/";
+
+  document.documentElement.classList.add("bp-loading");
+
+  window.__BLUCKY_BOOT = (async function () {
+    let settings = {};
+    let backgroundImage = null;
+
+    try {
+      const response = await fetch(
+        BASE + "data/site-settings.json?v=" + Date.now(),
+        { cache: "no-store" }
+      );
+
+      if (response.ok) {
+        settings = await response.json();
+      }
+
+      if (settings.background_image) {
+        const cleanPath = String(
+          settings.background_image
+        ).replace(/^\/+/, "");
+
+        const imageURL = new URL(
+          cleanPath,
+          location.origin + BASE
+        ).href;
+
+        backgroundImage = new Image();
+        backgroundImage.src = imageURL;
+
+        try {
+          await backgroundImage.decode();
+        } catch (error) {
+          backgroundImage = null;
+          console.warn("Background preload failed:", error);
+        }
+      }
+    } catch (error) {
+      console.warn("Initial settings preload failed:", error);
+    }
+
+    return {
+      settings: settings,
+      backgroundImage: backgroundImage
+    };
+  })();
+
+})();
+</script>
+
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#050b18">
