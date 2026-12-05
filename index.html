@@ -239,66 +239,67 @@
   <div class="project-grid">
 
     
-<article class="project-card nexi-live-card">
 
-  <div class="project-info nexi-project-heading">
-    <div>
-      <h3>NEXI Social Hub</h3>
-      <p>Explore the actual live website directly below.</p>
-    </div>
-    <span class="project-tag">LIVE PROJECT</span>
-  </div>
+    <article class="project-card nexi-live-card">
 
-  <div class="nexi-preview-shell" id="nexiPreviewShell">
-
-    <div class="nexi-preview-toolbar">
-
-      <div class="nexi-preview-status">
-        <span class="nexi-live-dot"></span>
-        <span>LIVE WEBSITE PREVIEW</span>
+      <div class="project-info nexi-project-heading">
+        <div>
+          <h3>NEXI Social Hub</h3>
+          <p>Explore the actual live website directly below.</p>
+        </div>
+        <span class="project-tag">LIVE PROJECT</span>
       </div>
 
-      <div class="nexi-preview-actions">
+      <div class="nexi-preview-shell" id="nexiPreviewShell">
 
-        <a
-          href="https://bluckyprime.github.io/nexi-social-hub/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="nexi-preview-open">
-          Open ↗
-        </a>
+        <div class="nexi-preview-toolbar">
 
-        <button
-          type="button"
-          class="nexi-preview-fullscreen"
-          id="nexiFullscreenButton"
-          aria-label="Expand NEXI website preview">
-          ⛶
-        </button>
+          <div class="nexi-preview-status">
+            <span class="nexi-live-dot"></span>
+            <span>LIVE WEBSITE PREVIEW</span>
+          </div>
+
+          <div class="nexi-preview-actions">
+
+            <a
+              href="https://bluckyprime.github.io/nexi-social-hub/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="nexi-preview-open">
+              Open ↗
+            </a>
+
+            <button
+              type="button"
+              class="nexi-preview-fullscreen"
+              id="nexiFullscreenButton"
+              aria-label="Expand NEXI preview">
+              ⛶
+            </button>
+
+          </div>
+        </div>
+
+        <iframe
+          id="nexiLiveFrame"
+          class="nexi-live-frame"
+          src="https://bluckyprime.github.io/nexi-social-hub/"
+          title="NEXI Social Hub live website"
+          loading="lazy"
+          scrolling="yes"
+          allow="fullscreen"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
+
+        <div class="nexi-preview-hint">
+          Touch and scroll inside the preview · Expand to explore
+        </div>
 
       </div>
 
-    </div>
+    </article>
 
-    <iframe
-      id="nexiLiveFrame"
-      class="nexi-live-frame"
-      src="https://bluckyprime.github.io/nexi-social-hub/"
-      title="NEXI Social Hub live website"
-      loading="lazy"
-      scrolling="yes"
-      allow="fullscreen"
-      allowfullscreen
-      referrerpolicy="strict-origin-when-cross-origin">
-    </iframe>
-
-    <div class="nexi-preview-hint">
-      Touch and scroll inside the preview · Expand to explore
-    </div>
-
-  </div>
-
-</article>
 
 
     <article class="project-card">
@@ -492,6 +493,54 @@
     }
   );
 
+})();
+</script>
+
+
+<script>
+(function () {
+  "use strict";
+
+  const button = document.getElementById(
+    "nexiFullscreenButton"
+  );
+
+  const shell = document.getElementById(
+    "nexiPreviewShell"
+  );
+
+  if (!button || !shell) return;
+
+  button.addEventListener("click", async function () {
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (shell.requestFullscreen) {
+        await shell.requestFullscreen();
+      } else if (shell.webkitRequestFullscreen) {
+        shell.webkitRequestFullscreen();
+      } else {
+        window.open(
+          "https://bluckyprime.github.io/nexi-social-hub/",
+          "_blank",
+          "noopener"
+        );
+      }
+    } catch (error) {
+      console.warn("Fullscreen unavailable:", error);
+
+      window.open(
+        "https://bluckyprime.github.io/nexi-social-hub/",
+        "_blank",
+        "noopener"
+      );
+    }
+  });
+
+  document.addEventListener("fullscreenchange", function () {
+    button.textContent =
+      document.fullscreenElement ? "×" : "⛶";
+  });
 })();
 </script>
 

@@ -8,91 +8,18 @@
     document.querySelectorAll(".site-background")
       .forEach(element => element.remove());
 
-    const oldLayer = document.getElementById(
+    const old = document.getElementById(
       "blucky-background-layer"
     );
 
-    if (oldLayer) oldLayer.remove();
-  }
-
-  function applyTextVisibility() {
-    if (document.getElementById("blucky-v7-visibility")) {
-      return;
-    }
-
-    const style = document.createElement("style");
-    style.id = "blucky-v7-visibility";
-
-    style.textContent = `
-      html {
-        background: #0b1224 !important;
-      }
-
-      body {
-        color: #f4f7ff !important;
-        background: transparent !important;
-        isolation: isolate;
-      }
-
-      h1, h2, h3, h4, h5, h6 {
-        color: #f7f9ff !important;
-        text-shadow: 0 1px 8px rgba(0,0,0,.18);
-      }
-
-      p, li, label, small, figcaption {
-        color: #dce5f5;
-      }
-
-      strong, b {
-        color: #ffffff;
-      }
-
-      a {
-        color: #83b5ff;
-      }
-
-      a:hover {
-        color: #b5d4ff;
-      }
-
-      .subtitle,
-      .description,
-      .muted,
-      .text-muted,
-      .section-description {
-        color: #bdcbe0 !important;
-      }
-
-      nav a,
-      header a {
-        color: #eaf1ff;
-      }
-
-      input, textarea, select {
-        color: #f4f7ff;
-      }
-
-      button {
-        color: #ffffff;
-      }
-
-      button:disabled {
-        opacity: .65;
-      }
-    `;
-
-    document.head.appendChild(style);
+    if (old) old.remove();
   }
 
   function applyBackground(imageURL) {
     removeOldBackgrounds();
 
-    const html = document.documentElement;
-    const body = document.body;
-
-    html.style.background = "#0b1224";
-    body.style.background = "transparent";
-    body.style.isolation = "isolate";
+    document.documentElement.style.background = "#0b1224";
+    document.body.style.background = "transparent";
 
     const layer = document.createElement("div");
     layer.id = "blucky-background-layer";
@@ -103,8 +30,8 @@
       width: "100%",
       height: "100%",
       zIndex: "-1",
-      overflow: "hidden",
       pointerEvents: "none",
+      overflow: "hidden",
       background: "#0b1224"
     });
 
@@ -121,65 +48,74 @@
         objectFit: "contain",
         objectPosition: "center center",
         opacity: "0.32",
-        filter: "brightness(0.65)",
-        transform: "none"
+        filter: "brightness(0.65)"
       });
 
       layer.appendChild(image);
     }
 
-    body.prepend(layer);
+    document.body.prepend(layer);
   }
 
   function applyProfileImage(settings) {
     if (!settings || !settings.profile_image) return;
 
-    const cleanPath = String(
+    const path = String(
       settings.profile_image
     ).replace(/^\/+/, "");
 
-    const url = BASE + cleanPath;
+    const url = BASE + path;
 
-    document.querySelectorAll([
-      "img[data-site-profile]",
-      "img.profile-image",
-      "img.profile-photo",
-      "#profileImage",
-      "#profile-image"
-    ].join(",")).forEach(image => {
+    document.querySelectorAll(
+      "img[data-site-profile], img.profile-image, " +
+      "img.profile-photo, #profileImage, #profile-image"
+    ).forEach(image => {
       image.src = url;
     });
   }
 
-  async function waitForCriticalAssets() {
-    try {
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
+  function applyTextVisibility() {
+    if (document.getElementById("blucky-v72-text")) return;
+
+    const style = document.createElement("style");
+    style.id = "blucky-v72-text";
+
+    style.textContent = `
+      h1,h2,h3,h4,h5,h6 {
+        color: #f7f9ff !important;
       }
-    } catch (error) {
-      console.warn("Font loading warning:", error);
-    }
 
-    const criticalImages = Array.from(
-      document.querySelectorAll(
-        ".profile-trigger img, .profile-expanded img"
-      )
-    );
+      p,li,label,small,figcaption {
+        color: #dce5f5;
+      }
 
-    await Promise.all(
-      criticalImages.map(image => {
-        if (image.complete) {
-          return image.decode
-            ? image.decode().catch(() => {})
-            : Promise.resolve();
-        }
+      strong,b {
+        color: #ffffff;
+      }
 
-        return new Promise(resolve => {
-          image.addEventListener("load", resolve, { once: true });
-          image.addEventListener("error", resolve, { once: true });
-        });
-      })
-    );
+      a {
+        color: #83b5ff;
+      }
+
+      a:hover {
+        color: #b5d4ff;
+      }
+
+      .subtitle,.description,.muted,
+      .text-muted,.section-description {
+        color: #bdcbe0 !important;
+      }
+
+      nav a,header a {
+        color: #eaf1ff;
+      }
+
+      button {
+        color: #ffffff;
+      }
+    `;
+
+    document.head.appendChild(style);
   }
 
   async function start() {
@@ -192,32 +128,38 @@
         boot = await Promise.race([
           window.__BLUCKY_BOOT,
           new Promise(resolve => {
-            setTimeout(() => resolve(null), 8000);
+            setTimeout(() => resolve(null), 10000);
           })
         ]);
       }
     } catch (error) {
-      console.warn("Boot loading warning:", error);
+      console.warn("Boot warning:", error);
     }
 
     const settings = boot && boot.settings
       ? boot.settings
       : {};
 
-    const backgroundImage =
+    const imageURL =
       boot && boot.backgroundImage
         ? boot.backgroundImage.src
         : null;
 
-    applyBackground(backgroundImage);
+    applyBackground(imageURL);
     applyProfileImage(settings);
 
-    await waitForCriticalAssets();
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+    } catch (error) {
+      console.warn("Font loading warning:", error);
+    }
 
     document.documentElement.classList.remove("bp-loading");
     document.documentElement.classList.add("bp-ready");
 
-    console.log("BLUCKY PRIME V7 ready.");
+    console.log("BLUCKY PRIME V7.2 ready.");
   }
 
   if (document.readyState === "loading") {
@@ -229,5 +171,4 @@
   } else {
     start();
   }
-
 })();

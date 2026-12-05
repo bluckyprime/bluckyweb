@@ -780,3 +780,158 @@ body {
   transition: opacity .22s ease;
 }
 
+
+
+
+/* BLUCKY PRIME V7.2 — NEXI LIVE PREVIEW */
+
+.nexi-live-card {
+  overflow: hidden;
+}
+
+.nexi-project-heading {
+  padding: 22px;
+}
+
+.nexi-preview-shell {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(75,155,255,.30);
+  border-radius: 14px;
+  background: #071426;
+  box-shadow: 0 15px 45px rgba(0,0,0,.25);
+}
+
+.nexi-preview-toolbar {
+  min-height: 48px;
+  padding: 8px 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #0c1b31;
+  border-bottom: 1px solid rgba(100,170,255,.16);
+}
+
+.nexi-preview-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #dceaff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.nexi-live-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #35df9b;
+  box-shadow: 0 0 10px rgba(53,223,155,.55);
+}
+
+.nexi-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.nexi-preview-open,
+.nexi-preview-fullscreen {
+  min-height: 32px;
+  padding: 5px 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(100,170,255,.25);
+  border-radius: 7px;
+  background: #122b4b;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.nexi-preview-open:hover,
+.nexi-preview-fullscreen:hover {
+  background: #1b4778;
+}
+
+.nexi-live-frame {
+  display: block;
+  width: 100%;
+  height: 460px;
+  border: 0;
+  background: #050b18;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+
+.nexi-preview-hint {
+  padding: 9px 12px;
+  background: #0c1b31;
+  border-top: 1px solid rgba(100,170,255,.13);
+  color: #bdcbe0;
+  text-align: center;
+  font-size: 10px;
+}
+
+.nexi-preview-shell:fullscreen {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+  background: #050b18;
+}
+
+.nexi-preview-shell:fullscreen .nexi-live-frame {
+  height: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.nexi-preview-shell:fullscreen .nexi-preview-toolbar,
+.nexi-preview-shell:fullscreen .nexi-preview-hint {
+  flex-shrink: 0;
+}
+
+@media(max-width:600px) {
+  .nexi-project-heading {
+    padding: 18px 14px;
+  }
+
+  .nexi-live-frame {
+    height: 410px;
+  }
+
+  .nexi-preview-toolbar {
+    padding: 8px;
+  }
+
+  .nexi-preview-status {
+    font-size: 9px;
+    letter-spacing: .5px;
+  }
+}
+
+/* BLUCKY PRIME V7.2 — INITIAL PAGE REVEAL */
+
+html.bp-loading {
+  background: #0b1224 !important;
+}
+
+html.bp-loading body {
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
+
+html.bp-ready body {
+  visibility: visible !important;
+  opacity: 1 !important;
+  transition: opacity .22s ease;
+}
