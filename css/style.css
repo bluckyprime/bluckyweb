@@ -2081,3 +2081,76 @@ h2 span {
 
 }
 
+
+
+/* ==========================================================
+   BLUCKY PRIME — CENTERED LAPTOP VIEWPORT FIX
+   ========================================================== */
+
+/* Keep the original stage alignment. */
+
+.hero,
+.hero-visual.bp-floating-laptop,
+.bp-laptop-stage {
+    overflow: visible !important;
+}
+
+/* Keep the iframe's real viewport unchanged.
+   Expand only its visual rendering around the exact center. */
+
+.bp-laptop-stage iframe {
+    position: absolute !important;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    left: 0 !important;
+    top: 0 !important;
+    right: auto !important;
+    bottom: auto !important;
+    inset: 0 !important;
+
+    transform: scale(2.2) !important;
+    transform-origin: 50% 50% !important;
+
+    display: block !important;
+
+    background: transparent !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+
+    will-change: transform;
+}
+
+/* Fullscreen mode uses the normal fullscreen viewport. */
+
+.bp-expanded .bp-laptop-stage {
+    overflow: hidden !important;
+}
+
+.bp-expanded .bp-laptop-stage iframe {
+    transform: none !important;
+    transform-origin: 50% 50% !important;
+}
+
+/* Keep website content and buttons above the laptop. */
+
+.hero-content {
+    position: relative !important;
+    z-index: 5 !important;
+}
+
+.hero-visual.bp-floating-laptop {
+    z-index: 1 !important;
+    isolation: auto !important;
+}
+
+/* Expand button remains above the laptop. */
+
+.bp-laptop-expand {
+    z-index: 100 !important;
+}
+
+/* End centered viewport fix. */
+
