@@ -2,1061 +2,1032 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
- content="width=device-width, initial-scale=1, maximum-scale=1">
-
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#080d18">
 <title>BLUCKY Virtual Laptop</title>
 
 <style>
-:root {
-  --bg: #080d18;
-  --panel: #101a2b;
-  --panel2: #17243a;
-  --line: rgba(255,255,255,.12);
-  --blue: #42a5ff;
-  --text: #edf5ff;
-  --muted: #8fa6c2;
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:transparent;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#eaf3ff;
 }
 
-* {
-  box-sizing: border-box;
+#scene{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  touch-action:none;
+  background:transparent;
 }
 
-html, body {
-  margin: 0;
-  width: 100%;
-  min-height: 100%;
-  background: #080d18;
-  color: var(--text);
-  font-family: Inter, system-ui, Arial, sans-serif;
-  overflow-x: hidden;
+canvas{
+  display:block;
+  outline:none;
 }
 
-body {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-  padding: 15px;
+#screen-ui{
+  width:960px;
+  height:600px;
+  overflow:hidden;
+  position:relative;
+  background:#071326;
+  color:#eff6ff;
+  font-family:Arial,sans-serif;
+  user-select:none;
+  pointer-events:auto;
 }
 
-/* ---------------- LAPTOP STAGE ---------------- */
-
-.stage {
-  width: min(100%, 850px);
-  perspective: 1400px;
-  padding: 25px 8px 45px;
-}
-
-.laptop {
-  width: 100%;
-  transform-style: preserve-3d;
-  transform: rotateX(5deg) rotateY(-5deg);
-  transition: transform .25s ease;
-  filter: drop-shadow(0 35px 35px rgba(0,0,0,.55));
-}
-
-.screen-shell {
-  position: relative;
-  width: 78%;
-  margin: auto;
-  padding: 10px;
-  border-radius: 17px 17px 8px 8px;
+.desktop{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
   background:
-    linear-gradient(145deg,#3a4554,#111820 45%,#303b49);
-  border: 1px solid #647181;
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.35),
-    0 0 0 1px #080b10;
+    radial-gradient(ellipse at 75% 25%,#174d83 0%,transparent 38%),
+    radial-gradient(ellipse at 20% 90%,#34236d 0%,transparent 42%),
+    linear-gradient(135deg,#102a49,#07101f 75%);
 }
 
-.camera {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #07101a;
-  border: 1px solid #34475b;
-  margin: 0 auto 7px;
-  box-shadow: 0 0 5px #4b8ac0;
-}
-
-.display {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  border-radius: 4px;
-  background: #081324;
-  border: 1px solid #03070d;
-  isolation: isolate;
-}
-
-.brand-mark {
-  position: absolute;
-  bottom: 3px;
-  left: 0;
-  right: 0;
-  text-align: center;
-  color: #9aa8b8;
-  font-size: 7px;
-  font-weight: 800;
-  letter-spacing: 3px;
-}
-
-/* ---------------- DESKTOP ---------------- */
-
-.desktop {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse at 70% 20%,rgba(27,104,183,.48),transparent 45%),
-    radial-gradient(ellipse at 20% 85%,rgba(61,46,154,.35),transparent 48%),
-    linear-gradient(140deg,#0b1b35,#08101e 70%);
-}
-
-.wallpaper-orb {
-  position: absolute;
-  width: 48%;
-  aspect-ratio: 1;
-  right: 8%;
-  top: 10%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%,
-    rgba(91,183,255,.85),
-    rgba(31,91,190,.22) 35%,
-    rgba(70,36,165,.06) 65%,
-    transparent 70%);
-  filter: blur(3px);
-  pointer-events: none;
-}
-
-.wallpaper-grid {
-  position: absolute;
-  inset: 0;
-  opacity: .13;
+.wall-grid{
+  position:absolute;
+  inset:0;
+  opacity:.13;
   background-image:
-    linear-gradient(rgba(130,180,255,.18) 1px,transparent 1px),
-    linear-gradient(90deg,rgba(130,180,255,.18) 1px,transparent 1px);
-  background-size: 35px 35px;
-  mask-image: linear-gradient(to top right,black,transparent 75%);
-  pointer-events: none;
+    linear-gradient(#7dbdff22 1px,transparent 1px),
+    linear-gradient(90deg,#7dbdff22 1px,transparent 1px);
+  background-size:42px 42px;
 }
 
-.desktop-top {
-  height: 25px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 12px;
-  background: rgba(5,10,20,.45);
-  border-bottom: 1px solid rgba(255,255,255,.06);
-  font-size: clamp(7px,1.1vw,11px);
-  color: #c6d8ef;
-  position: relative;
-  z-index: 2;
+.topbar{
+  height:37px;
+  padding:0 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#050d1bcc;
+  border-bottom:1px solid #ffffff13;
+  position:relative;
+  z-index:2;
+  font-size:13px;
 }
 
-.desktop-brand {
-  font-weight: 900;
-  letter-spacing: 1.5px;
+.bpbrand{
+  font-weight:900;
+  letter-spacing:3px;
 }
 
-.desktop-brand span {
-  color: #50b0ff;
+.bpbrand span{color:#50adff}
+.topright{color:#a9c5e5}
+
+.desktop-icons{
+  position:absolute;
+  left:18px;
+  top:58px;
+  display:grid;
+  grid-template-columns:repeat(2,90px);
+  gap:14px 8px;
+  z-index:2;
 }
 
-.desktop-icons {
-  position: relative;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(48px,70px));
-  grid-auto-rows: 65px;
-  gap: 7px 4px;
-  padding: 12px;
-  width: 165px;
+.deskicon{
+  height:84px;
+  border:1px solid transparent;
+  background:transparent;
+  color:#eef6ff;
+  border-radius:9px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  flex-direction:column;
+  justify-content:center;
+  gap:8px;
+  font-size:12px;
+  text-shadow:0 2px 6px #000;
 }
 
-.desktop-icon {
-  border: 1px solid transparent;
-  background: transparent;
-  color: #e7f2ff;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  cursor: pointer;
-  font-size: clamp(7px,.9vw,10px);
-  text-shadow: 0 1px 5px #000;
-  min-width: 0;
+.deskicon:hover{
+  background:#6cb5ff25;
+  border-color:#7abfff55;
 }
 
-.desktop-icon:hover,
-.desktop-icon:focus-visible {
-  background: rgba(88,165,255,.2);
-  border-color: rgba(130,190,255,.35);
-  outline: none;
+.deskicon b{
+  font-size:30px;
+  font-weight:400;
 }
 
-.desktop-icon .emoji {
-  font-size: clamp(19px,3vw,27px);
-  filter: drop-shadow(0 3px 4px rgba(0,0,0,.3));
+.welcome{
+  position:absolute;
+  right:65px;
+  top:165px;
+  text-align:right;
+  pointer-events:none;
 }
 
-.desktop-center {
-  position: absolute;
-  right: 7%;
-  top: 25%;
-  width: 42%;
-  text-align: right;
-  pointer-events: none;
+.welcome small{
+  color:#77baff;
+  letter-spacing:5px;
+  font-size:13px;
 }
 
-.desktop-center small {
-  color: #8ebfff;
-  letter-spacing: 3px;
-  font-size: clamp(6px,.9vw,10px);
+.welcome h1{
+  margin:12px 0;
+  font-size:67px;
+  letter-spacing:-4px;
 }
 
-.desktop-center h1 {
-  margin: 7px 0;
-  font-size: clamp(19px,4vw,43px);
-  line-height: 1;
-  letter-spacing: -2px;
+.welcome h1 span{color:#52adff}
+.welcome p{color:#9cb5d4;font-size:16px}
+
+.taskbar{
+  position:absolute;
+  bottom:0;
+  left:0;
+  right:0;
+  height:48px;
+  z-index:10;
+  background:#050b16ef;
+  border-top:1px solid #ffffff18;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 15px;
 }
 
-.desktop-center p {
-  color: #9bb3d1;
-  font-size: clamp(7px,1vw,11px);
+.task-left{
+  display:flex;
+  align-items:center;
+  gap:8px;
 }
 
-.taskbar {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 37px;
-  z-index: 20;
-  background: rgba(5,10,20,.86);
-  border-top: 1px solid rgba(255,255,255,.1);
-  backdrop-filter: blur(14px);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 8px;
+.taskbtn{
+  border:0;
+  border-radius:8px;
+  height:34px;
+  min-width:38px;
+  color:white;
+  background:#ffffff10;
+  cursor:pointer;
+  font-size:18px;
 }
 
-.task-left, .task-right {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+.taskbtn:hover{background:#348ddd55}
+
+.clock{
+  text-align:right;
+  color:#d7e8fa;
+  font-size:12px;
+  line-height:1.5;
 }
 
-.start-button, .task-app {
-  border: 0;
-  border-radius: 6px;
-  color: white;
-  background: rgba(255,255,255,.07);
-  min-width: 27px;
-  height: 27px;
-  cursor: pointer;
-  font-size: 13px;
+.window{
+  position:absolute;
+  z-index:7;
+  left:17%;
+  top:12%;
+  width:68%;
+  height:73%;
+  border:1px solid #8cbcff55;
+  border-radius:12px;
+  overflow:hidden;
+  display:none;
+  flex-direction:column;
+  background:#0d1b2df5;
+  box-shadow:0 25px 70px #0008;
 }
 
-.start-button:hover, .task-app:hover {
-  background: rgba(65,155,255,.28);
+.window.active{display:flex}
+
+.wtitle{
+  height:42px;
+  flex-shrink:0;
+  padding:0 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:#182c47;
+  font-size:14px;
+  font-weight:bold;
 }
 
-.clock {
-  color: #c5d7ed;
-  font-size: clamp(7px,.9vw,10px);
-  text-align: right;
-  line-height: 1.35;
+.wclose{
+  width:27px;
+  height:27px;
+  border:0;
+  border-radius:6px;
+  background:#ffffff18;
+  color:white;
+  cursor:pointer;
 }
 
-/* ---------------- APP WINDOWS ---------------- */
-
-.window {
-  position: absolute;
-  z-index: 10;
-  left: 13%;
-  top: 12%;
-  width: 74%;
-  height: 72%;
-  min-width: 0;
-  display: none;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid rgba(150,190,255,.3);
-  border-radius: 9px;
-  background: rgba(13,23,39,.97);
-  box-shadow: 0 20px 55px rgba(0,0,0,.48);
+.wbody{
+  padding:16px;
+  overflow:auto;
+  flex:1;
+  font-size:14px;
 }
 
-.window.active {
-  display: flex;
+.wbody input,.wbody textarea{
+  background:#071323;
+  color:#eaf4ff;
+  border:1px solid #ffffff22;
+  border-radius:7px;
+  padding:10px;
 }
 
-.window-title {
-  height: 31px;
-  flex: 0 0 31px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 9px;
-  background: #182943;
-  border-bottom: 1px solid var(--line);
-  font-size: clamp(8px,1vw,11px);
-  font-weight: 700;
+.wbody textarea{
+  width:100%;
+  height:100%;
+  resize:none;
+  font:14px/1.6 monospace;
 }
 
-.window-controls {
-  display: flex;
-  gap: 5px;
+.notes-body{height:100%}
+
+.calc{
+  width:280px;
+  max-width:100%;
+  margin:auto;
 }
 
-.window-controls button {
-  width: 19px;
-  height: 19px;
-  border: 0;
-  border-radius: 5px;
-  color: white;
-  background: rgba(255,255,255,.12);
-  cursor: pointer;
+.calcdisplay{
+  background:#06101e;
+  padding:17px;
+  border:1px solid #ffffff18;
+  border-radius:8px;
+  text-align:right;
+  font-size:25px;
+  margin-bottom:10px;
+  overflow:hidden;
 }
 
-.window-content {
-  min-height: 0;
-  flex: 1;
-  overflow: auto;
-  padding: 10px;
-  font-size: clamp(8px,1vw,11px);
-  color: #dbeaff;
+.calcgrid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:7px;
 }
 
-.notes-area, .code-area {
-  width: 100%;
-  height: 100%;
-  resize: none;
-  border: 1px solid rgba(255,255,255,.12);
-  outline: none;
-  border-radius: 6px;
-  padding: 9px;
-  background: #081321;
-  color: #e8f3ff;
-  font: 11px/1.5 monospace;
+.calcgrid button{
+  padding:15px 5px;
+  border:0;
+  border-radius:7px;
+  background:#1b3554;
+  color:white;
+  font-size:17px;
+  cursor:pointer;
 }
 
-.calc {
-  max-width: 230px;
-  margin: auto;
+.calcgrid button:hover{background:#2869a5}
+
+.browserbar{
+  display:flex;
+  gap:8px;
+  margin-bottom:15px;
 }
 
-.calc-display {
-  width: 100%;
-  padding: 12px;
-  border-radius: 7px;
-  background: #07101d;
-  color: #a9d5ff;
-  border: 1px solid var(--line);
-  text-align: right;
-  font-size: 18px;
-  margin-bottom: 8px;
+.browserbar input{
+  flex:1;
+  min-width:0;
 }
 
-.calc-grid {
-  display: grid;
-  grid-template-columns: repeat(4,1fr);
-  gap: 5px;
+.browserpage{
+  background:#f4f8ff;
+  color:#10233c;
+  border-radius:9px;
+  padding:25px;
+  min-height:75%;
 }
 
-.calc-grid button {
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  padding: 9px 2px;
-  background: #1a2b44;
-  color: white;
-  cursor: pointer;
+.browserpage h2{font-size:30px}
+.browserpage p{color:#52657c;line-height:1.6}
+
+.fileitem{
+  padding:15px;
+  border-bottom:1px solid #ffffff16;
 }
 
-.calc-grid button:hover {
-  background: #2865a1;
+.termout{
+  white-space:pre-wrap;
+  color:#8be3ae;
+  font:14px/1.7 monospace;
+  min-height:70%;
 }
 
-.browser-bar {
-  display: flex;
-  gap: 5px;
-  margin-bottom: 8px;
+.terminalinput{
+  width:100%;
+  font:14px monospace;
 }
 
-.browser-bar input {
-  min-width: 0;
-  flex: 1;
-  padding: 7px;
-  background: #071321;
-  color: white;
-  border: 1px solid var(--line);
-  border-radius: 5px;
+.editor{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  height:100%;
 }
 
-.browser-bar button, .action-button {
-  border: 0;
-  border-radius: 5px;
-  padding: 6px 9px;
-  color: white;
-  background: #1769ad;
-  cursor: pointer;
+.editor textarea{
+  flex:1;
+  min-height:180px;
 }
 
-.browser-page {
-  background: #f5f8fc;
-  color: #10233d;
-  border-radius: 5px;
-  min-height: 75%;
-  padding: 13px;
+.editor iframe{
+  width:100%;
+  height:145px;
+  border:1px solid #ffffff33;
+  background:white;
+  border-radius:6px;
 }
 
-.browser-page h2 {
-  font-size: 19px;
-  margin: 8px 0;
+.startmenu{
+  display:none;
+  position:absolute;
+  z-index:20;
+  bottom:55px;
+  left:14px;
+  width:245px;
+  padding:13px;
+  border:1px solid #ffffff25;
+  border-radius:12px;
+  background:#0b1728f5;
+  box-shadow:0 15px 45px #0009;
 }
 
-.browser-page p {
-  color: #52657d;
-  line-height: 1.5;
+.startmenu.show{display:block}
+
+.startmenu h3{
+  font-size:14px;
+  margin:5px 8px 12px;
 }
 
-.browser-page button {
-  background: #1269c7;
-  color: white;
-  border: 0;
-  padding: 7px 10px;
-  border-radius: 5px;
+.startmenu button{
+  width:100%;
+  text-align:left;
+  padding:11px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:white;
+  cursor:pointer;
+  font-size:13px;
 }
 
-.file-row {
-  padding: 9px;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  gap: 9px;
+.startmenu button:hover{background:#ffffff17}
+
+#cursor{
+  position:absolute;
+  z-index:30;
+  width:18px;
+  height:24px;
+  pointer-events:none;
+  display:none;
+  left:0;
+  top:0;
+  filter:drop-shadow(1px 2px 2px #000);
 }
 
-.terminal-output {
-  white-space: pre-wrap;
-  font: 10px/1.6 monospace;
-  color: #8de2b1;
-  height: 75%;
-  overflow: auto;
+#cursor svg{width:100%;height:100%}
+
+#screen-hint{
+  position:absolute;
+  right:15px;
+  top:14px;
+  color:#9ab9da;
+  font-size:11px;
+  opacity:.65;
+  pointer-events:none;
 }
 
-.terminal-input {
-  width: 100%;
-  padding: 8px;
-  background: #06101a;
-  border: 1px solid var(--line);
-  color: #b5e8cb;
-  border-radius: 5px;
-  outline: none;
-}
-
-/* ---------------- START MENU ---------------- */
-
-.start-menu {
-  position: absolute;
-  z-index: 30;
-  bottom: 42px;
-  left: 7px;
-  width: min(220px,75%);
-  display: none;
-  padding: 10px;
-  background: rgba(12,23,41,.97);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 15px 40px #0009;
-}
-
-.start-menu.show {
-  display: block;
-}
-
-.start-menu h3 {
-  font-size: 12px;
-  margin: 5px 4px 9px;
-}
-
-.start-menu button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  padding: 8px;
-  background: transparent;
-  border: 0;
-  border-radius: 5px;
-  color: #e8f2ff;
-  cursor: pointer;
-  font-size: 10px;
-}
-
-.start-menu button:hover {
-  background: #1d3c61;
-}
-
-/* ---------------- KEYBOARD / BODY ---------------- */
-
-.hinge {
-  width: 80%;
-  height: 7px;
-  margin: 0 auto;
-  background: linear-gradient(#161d27,#59616b,#202832);
-  border-radius: 0 0 5px 5px;
-}
-
-.base {
-  position: relative;
-  width: 100%;
-  height: 105px;
-  margin: 0 auto;
-  background:
-    linear-gradient(160deg,#8c97a3 0%,#414c59 7%,#1c2530 25%,#303a46 80%,#89939f 100%);
-  clip-path: polygon(11% 0,89% 0,100% 87%,96% 100%,4% 100%,0 87%);
-  border-radius: 0 0 16px 16px;
-  padding: 7px 12% 0;
-  box-shadow:
-    inset 0 2px 2px rgba(255,255,255,.3),
-    inset 0 -4px 8px rgba(0,0,0,.6);
-}
-
-.keyboard {
-  width: 100%;
-  height: 57px;
-  display: grid;
-  grid-template-columns: repeat(14,1fr);
-  grid-template-rows: repeat(4,1fr);
-  gap: 3px;
-  transform: perspective(300px) rotateX(-5deg);
-}
-
-.key {
-  border-radius: 2px;
-  background: linear-gradient(#293442,#101820);
-  border: 1px solid #566170;
-  box-shadow: 0 1px 1px #000;
-}
-
-.key.space {
-  grid-column: 4 / 11;
-}
-
-.trackpad {
-  width: 24%;
-  height: 25px;
-  margin: 7px auto 0;
-  border: 1px solid #778391;
-  border-radius: 4px;
-  background: linear-gradient(145deg,#505d6b,#222d39);
-  box-shadow: inset 0 1px 3px #111;
-}
-
-.base-front {
-  position: absolute;
-  bottom: 2px;
-  left: 45%;
-  width: 10%;
-  height: 3px;
-  border-radius: 5px;
-  background: #aab4c0;
-  opacity: .65;
-}
-
-/* ---------------- FOOTER ---------------- */
-
-.caption {
-  text-align: center;
-  color: #7891b0;
-  font-size: 10px;
-  margin-top: 25px;
-  letter-spacing: 1.5px;
-}
-
-@media(max-width:600px) {
-  body {
-    padding: 5px;
-  }
-
-  .stage {
-    padding: 10px 0 25px;
-  }
-
-  .screen-shell {
-    width: 88%;
-    padding: 6px;
-    border-radius: 10px 10px 5px 5px;
-  }
-
-  .camera {
-    margin-bottom: 4px;
-  }
-
-  .base {
-    height: 72px;
-    padding: 5px 10% 0;
-  }
-
-  .keyboard {
-    height: 39px;
-    gap: 2px;
-  }
-
-  .trackpad {
-    height: 17px;
-    margin-top: 4px;
-  }
-
-  .window {
-    left: 5%;
-    top: 8%;
-    width: 90%;
-    height: 80%;
-  }
-
-  .desktop-icons {
-    grid-template-columns: repeat(2,48px);
-    grid-auto-rows: 53px;
-    padding: 7px;
-    width: 110px;
-  }
-
-  .desktop-center {
-    right: 4%;
-    top: 31%;
-    width: 48%;
-  }
-}
-
-@media(prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition-duration: .01ms !important;
-  }
+@media(max-width:700px){
+  .welcome{right:28px;top:180px}
+  .welcome h1{font-size:58px}
+  .desktop-icons{grid-template-columns:repeat(2,78px)}
+  .window{left:7%;width:86%;top:10%;height:76%}
 }
 </style>
+
+<!-- Three.js import map fixes OrbitControls module resolution -->
+<script type="importmap">
+{
+  "imports":{
+    "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
 </head>
 
 <body>
+<div id="scene"></div>
 
-<div class="stage">
-  <div class="laptop" id="laptop">
+<div id="screen-ui">
+  <div class="desktop" id="desktop">
+    <div class="wall-grid"></div>
 
-    <div class="screen-shell">
-      <div class="camera"></div>
+    <div class="topbar">
+      <div class="bpbrand">BLUCKY<span>.</span></div>
+      <div class="topright" id="topdate">SYSTEM ONLINE</div>
+    </div>
 
-      <div class="display">
+    <div class="desktop-icons">
+      <button class="deskicon" data-app="browser"><b>🌐</b>Browser</button>
+      <button class="deskicon" data-app="projects"><b>💻</b>BP Projects</button>
+      <button class="deskicon" data-app="notes"><b>📝</b>Notes</button>
+      <button class="deskicon" data-app="calculator"><b>🧮</b>Calculator</button>
+      <button class="deskicon" data-app="files"><b>📁</b>Files</button>
+      <button class="deskicon" data-app="terminal"><b>⌨️</b>Terminal</button>
+      <button class="deskicon" data-app="editor"><b>🧑‍💻</b>Code Editor</button>
+      <button class="deskicon" data-app="about"><b>ℹ️</b>About</button>
+    </div>
 
-        <div class="desktop" id="desktop">
+    <div class="welcome">
+      <small>WELCOME TO</small>
+      <h1>BLUCKY<span>.</span></h1>
+      <p>Your little digital playground.</p>
+    </div>
 
-          <div class="wallpaper-orb"></div>
-          <div class="wallpaper-grid"></div>
-
-          <div class="desktop-top">
-            <div class="desktop-brand">BLUCKY<span>.</span></div>
-            <div id="topDate">SYSTEM ONLINE</div>
-          </div>
-
-          <div class="desktop-icons">
-
-            <button class="desktop-icon" data-app="browser">
-              <span class="emoji">🌐</span>
-              Browser
-            </button>
-
-            <button class="desktop-icon" data-app="projects">
-              <span class="emoji">💻</span>
-              BP Projects
-            </button>
-
-            <button class="desktop-icon" data-app="notes">
-              <span class="emoji">📝</span>
-              Notes
-            </button>
-
-            <button class="desktop-icon" data-app="calculator">
-              <span class="emoji">🧮</span>
-              Calculator
-            </button>
-
-            <button class="desktop-icon" data-app="files">
-              <span class="emoji">📁</span>
-              Files
-            </button>
-
-            <button class="desktop-icon" data-app="terminal">
-              <span class="emoji">⌨️</span>
-              Terminal
-            </button>
-
-            <button class="desktop-icon" data-app="editor">
-              <span class="emoji">🧑‍💻</span>
-              Code Editor
-            </button>
-
-            <button class="desktop-icon" data-app="about">
-              <span class="emoji">ℹ️</span>
-              About
-            </button>
-
-          </div>
-
-          <div class="desktop-center">
-            <small>WELCOME TO</small>
-            <h1>BLUCKY<span style="color:#52adff">.</span></h1>
-            <p>Your little digital playground.</p>
-          </div>
-
-          <!-- BROWSER -->
-
-          <div class="window" id="app-browser">
-            <div class="window-title">
-              <span>🌐 BLUCKY Browser</span>
-              <div class="window-controls">
-                <button data-minimize>−</button>
-                <button data-close>×</button>
-              </div>
-            </div>
-            <div class="window-content">
-              <div class="browser-bar">
-                <input id="browserAddress"
-                  value="bluckyprime.github.io"
-                  aria-label="Address bar">
-                <button id="browserGo">Go</button>
-              </div>
-              <div class="browser-page" id="browserPage">
-                <small>BLUCKY PRIME / DIGITAL STUDIO</small>
-                <h2>Ideas into digital experiences.</h2>
-                <p>
-                  Welcome to the mini browser inside the BLUCKY
-                  Virtual Laptop. Explore the sample website,
-                  or visit the real portfolio.
-                </p>
-                <button id="browserPortfolio">
-                  Visit BLUCKY PRIME ↗
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <!-- NOTES -->
-
-          <div class="window" id="app-notes">
-            <div class="window-title">
-              <span>📝 Notes</span>
-              <div class="window-controls">
-                <button data-minimize>−</button>
-                <button data-close>×</button>
-              </div>
-            </div>
-            <div class="window-content">
-              <textarea class="notes-area" id="notesArea"
-                placeholder="Write anything you like..."></textarea>
-            </div>
-          </div>
-
-          <!-- CALCULATOR -->
-
-          <div class="window" id="app-calculator">
-            <div class="window-title">
-              <span>🧮 Calculator</span>
-              <div class="window-controls">
-                <button data-minimize>−</button>
-                <button data-close>×</button>
-              </div>
-            </div>
-            <div class="window-content">
-              <div class="calc">
-                <div class="calc-display" id="calcDisplay">0</div>
-                <div class="calc-grid">
-                  <button data-calc="7">7</button>
-                  <button data-calc="8">8</button>
-                  <button data-calc="9">9</button>
-                  <button data-calc="/">÷</button>
-                  <button data-calc="4">4</button>
-                  <button data-calc="5">5</button>
-                  <button data-calc="6">6</button>
-                  <button data-calc="*">×</button>
-                  <button data-calc="1">1</button>
-                  <button data-calc="2">2</button>
-                  <button data-calc="3">3</button>
-                  <button data-calc="-">−</button>
-                  <button data-calc="0">0</button>
-                  <button data-calc=".">.</button>
-                  <button data-calc="clear">C</button>
-                  <button data-calc="+">+</button>
-                  <button data-calc="=" style="grid-column:span 4">
-                    Calculate
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- FILES -->
-
-          <div class="window" id="app-files">
-            <div class="window-title">
-              <span>📁 File Explorer</span>
-              <div class="window-controls">
-                <button data-minimize>−</button>
-                <button data-close>×</button>
-              </div>
-            </div>
-            <div class="window-content">
-              <div class="file-row">📁 &nbsp; Documents</div>
-              <div class="file-row">📁 &nbsp; Projects</div>
-              <div class="file-row">📁 &nbsp; Downloads</div>
-              <div class="file-row">📄 &nbsp; Welcome.txt</div>
-              <div class="file-row">🖼️ &nbsp; Wallpaper.png</div>
-              <p style="color:#8fa6c2">
-                This is a virtual file explorer. It does not access
-                the visitor's private device files.
-              </p>
-            </div>
-          </div>
-
-          <!-- TERMINAL -->
-
-          <div class="window" id="app-terminal">
-            <div class="window-title">
-              <span>⌨️ BP Terminal</span>
-              <div class="window-controls">
-                <button data-minimize>−</button>
-                <button data-close>×</button>
-              </div>
-            </div>
-            <div class="window-content">
-              <div class="terminal-output" id="terminalOutput">BLUCKY PRIME TERMINAL
-Virtual environment v1.0
-Type "help" to see commands.
-
-</div>
-              <input class="terminal-input" id="terminalInput"
-                placeholder="Type a command and press Enter">
-            </div>
-          </div>
-
-          <!-- CODE EDITOR -->
-
-          <div class="window" id="app-editor">
-            <div class="window-title">
-              <span>🧑‍💻 Mini Code Editor</span>
-              <div class="window-controls">
-                <button data-minimize>−</button>
-                <button data-close>×</button>
-              </div>
-            </div>
-            <div class="window-content"
-              style="display:flex;flex-direction:column;gap:6px">
-              <div style="display:flex;gap:6px;align-items:center">
-                <span>index.html</span>
-                <button class="action-button" id="runCode">
-                  Run Preview
-                </button>
-              </div>
-              <textarea class="code-area" id="codeArea"
-                spellcheck="false"><!DOCTYPE html>
-<html>
-<body style="font-family:Arial;text-align:center;padding:20px">
-  <h1>Hello, BLUCKY!</h1>
-  <p>I made this little website.</p>
-  <button onclick="alert('Hello!')">Click me</button>
-</body>
-</html></textarea>
-              <iframe id="codePreview"
-                sandbox="allow-scripts"
-                style="width:100%;height:90px;border:1px solid #52647b;
-                border-radius:5px;background:white"></iframe>
-            </div>
-          </div>
-
-          <!-- ABOUT -->
-
-          <div class="window" id="app-about">
-            <div class="window-title">
-              <span>ℹ️ About this computer</span>
-              <div class="window-controls">
-                <button data-minimize>−</button>
-                <button data-close>×</button>
-              </div>
-            </div>
-            <div class="window-content">
-              <h2 style="color:#62b5ff">BLUCKY Virtual Laptop</h2>
-              <p>A mini interactive computer experience built for
-                the BLUCKY PRIME portfolio.</p>
-              <p>Version: 1.0</p>
-              <p>Environment: Browser simulation</p>
-              <p>Created with HTML, CSS and JavaScript.</p>
-            </div>
-          </div>
-
-          <!-- PROJECTS -->
-
-          <div class="window" id="app-projects">
-            <div class="window-title">
-              <span>💻 BLUCKY Projects</span>
-              <div class="window-controls">
-                <button data-minimize>−</button>
-                <button data-close>×</button>
-              </div>
-            </div>
-            <div class="window-content">
-              <h2>Explore the work</h2>
-              <p>Discover projects and experiments from BLUCKY PRIME.</p>
-              <p>
-                <a href="https://bluckyprime.github.io/bluckyweb/pages/projects.html"
-                  target="_blank" rel="noopener"
-                  style="color:#62b5ff">
-                  Open Projects Portfolio ↗
-                </a>
-              </p>
-              <p>
-                <a href="https://bluckyprime.github.io/nexi-social-hub/"
-                  target="_blank" rel="noopener"
-                  style="color:#62b5ff">
-                  NEXI Social Hub ↗
-                </a>
-              </p>
-            </div>
-          </div>
-
-          <!-- START MENU -->
-
-          <div class="start-menu" id="startMenu">
-            <h3>BLUCKY MENU</h3>
-            <button data-launch="browser">🌐 Browser</button>
-            <button data-launch="editor">🧑‍💻 Code Editor</button>
-            <button data-launch="notes">📝 Notes</button>
-            <button data-launch="calculator">🧮 Calculator</button>
-            <button data-launch="terminal">⌨️ Terminal</button>
-            <button data-launch="projects">💻 BLUCKY Projects</button>
-          </div>
-
-          <!-- TASKBAR -->
-
-          <div class="taskbar">
-            <div class="task-left">
-              <button class="start-button" id="startButton">⊞</button>
-              <button class="task-app" data-launch="browser">🌐</button>
-              <button class="task-app" data-launch="editor">⌨️</button>
-              <button class="task-app" data-launch="files">📁</button>
-            </div>
-            <div class="task-right">
-              <div class="clock">
-                <div id="clockTime">00:00</div>
-                <div id="clockDate">--/--/----</div>
-              </div>
-            </div>
-          </div>
-
+    <div class="window" id="app-browser">
+      <div class="wtitle">🌐 Mini Browser
+        <button class="wclose" data-close>×</button>
+      </div>
+      <div class="wbody">
+        <div class="browserbar">
+          <input id="address" value="bluckyprime.github.io">
+          <button class="bluebtn" id="go">Go</button>
+        </div>
+        <div class="browserpage" id="browserpage">
+          <small>BLUCKY PRIME · DIGITAL STUDIO</small>
+          <h2>Ideas into digital experiences.</h2>
+          <p>Explore the work and experiments of BLUCKY PRIME.</p>
+          <button class="bluebtn" id="visit">Visit Portfolio ↗</button>
         </div>
       </div>
     </div>
 
-    <div class="brand-mark">BLUCKY PRIME</div>
-
-    <div class="hinge"></div>
-
-    <div class="base">
-      <div class="keyboard" id="keyboard"></div>
-      <div class="trackpad"></div>
-      <div class="base-front"></div>
+    <div class="window" id="app-projects">
+      <div class="wtitle">💻 BLUCKY Projects
+        <button class="wclose" data-close>×</button>
+      </div>
+      <div class="wbody">
+        <h2>Explore the work</h2>
+        <p>Discover projects and experiments.</p>
+        <p>
+          <a style="color:#65baff" target="_blank" rel="noopener"
+          href="https://bluckyprime.github.io/bluckyweb/pages/projects.html">
+          Open Projects Portfolio ↗</a>
+        </p>
+        <p>
+          <a style="color:#65baff" target="_blank" rel="noopener"
+          href="https://bluckyprime.github.io/nexi-social-hub/">
+          NEXI Social Hub ↗</a>
+        </p>
+      </div>
     </div>
 
-  </div>
+    <div class="window" id="app-notes">
+      <div class="wtitle">📝 Notes
+        <button class="wclose" data-close>×</button>
+      </div>
+      <div class="wbody notes-body">
+        <textarea id="notes" placeholder="Write anything..."></textarea>
+      </div>
+    </div>
 
-  <div class="caption">
-    INTERACTIVE VIRTUAL COMPUTER · CLICK TO EXPLORE
+    <div class="window" id="app-calculator">
+      <div class="wtitle">🧮 Calculator
+        <button class="wclose" data-close>×</button>
+      </div>
+      <div class="wbody">
+        <div class="calc">
+          <div class="calcdisplay" id="calcdisplay">0</div>
+          <div class="calcgrid">
+            <button data-calc="7">7</button>
+            <button data-calc="8">8</button>
+            <button data-calc="9">9</button>
+            <button data-calc="/">÷</button>
+            <button data-calc="4">4</button>
+            <button data-calc="5">5</button>
+            <button data-calc="6">6</button>
+            <button data-calc="*">×</button>
+            <button data-calc="1">1</button>
+            <button data-calc="2">2</button>
+            <button data-calc="3">3</button>
+            <button data-calc="-">−</button>
+            <button data-calc="0">0</button>
+            <button data-calc=".">.</button>
+            <button data-calc="clear">C</button>
+            <button data-calc="+">+</button>
+            <button data-calc="=" style="grid-column:span 4">Calculate</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="window" id="app-files">
+      <div class="wtitle">📁 File Explorer
+        <button class="wclose" data-close>×</button>
+      </div>
+      <div class="wbody">
+        <div class="fileitem">📁 &nbsp; Documents</div>
+        <div class="fileitem">📁 &nbsp; Projects</div>
+        <div class="fileitem">📁 &nbsp; Downloads</div>
+        <div class="fileitem">📄 &nbsp; Welcome.txt</div>
+        <div class="fileitem">🖼️ &nbsp; Wallpaper.png</div>
+        <p style="color:#91a9c4">
+          Virtual files only. This app does not access private files on your device.
+        </p>
+      </div>
+    </div>
+
+    <div class="window" id="app-terminal">
+      <div class="wtitle">⌨️ BP Terminal
+        <button class="wclose" data-close>×</button>
+      </div>
+      <div class="wbody">
+        <div class="termout" id="termout">BLUCKY PRIME TERMINAL
+
+Virtual environment V2
+Type "help" to see commands.
+
+</div>
+        <input class="terminalinput" id="terminalinput"
+        placeholder="Enter command and press Enter">
+      </div>
+    </div>
+
+    <div class="window" id="app-editor">
+      <div class="wtitle">🧑‍💻 Mini Code Editor
+        <button class="wclose" data-close>×</button>
+      </div>
+      <div class="wbody editor">
+        <div>
+          <button class="bluebtn" id="run">Run Preview</button>
+        </div>
+        <textarea id="code" spellcheck="false"><!DOCTYPE html>
+<html>
+<body style="font-family:Arial;text-align:center;padding:20px">
+<h1>Hello, BLUCKY!</h1>
+<p>I made this little website.</p>
+<button onclick="alert('Hello!')">Click me</button>
+</body>
+</html></textarea>
+        <iframe id="preview" sandbox="allow-scripts"></iframe>
+      </div>
+    </div>
+
+    <div class="window" id="app-about">
+      <div class="wtitle">ℹ️ About
+        <button class="wclose" data-close>×</button>
+      </div>
+      <div class="wbody">
+        <h2 style="color:#5db7ff">BLUCKY Virtual Laptop</h2>
+        <p>A miniature interactive computer experience.</p>
+        <p>Version: 2.0</p>
+        <p>3D environment powered by Three.js.</p>
+      </div>
+    </div>
+
+    <div class="startmenu" id="startmenu">
+      <h3>BLUCKY MENU</h3>
+      <button data-launch="browser">🌐 Browser</button>
+      <button data-launch="editor">🧑‍💻 Code Editor</button>
+      <button data-launch="notes">📝 Notes</button>
+      <button data-launch="calculator">🧮 Calculator</button>
+      <button data-launch="terminal">⌨️ Terminal</button>
+      <button data-launch="projects">💻 Projects</button>
+    </div>
+
+    <div class="taskbar">
+      <div class="task-left">
+        <button class="taskbtn" id="start">⊞</button>
+        <button class="taskbtn" data-launch="browser">🌐</button>
+        <button class="taskbtn" data-launch="editor">⌨️</button>
+        <button class="taskbtn" data-launch="files">📁</button>
+      </div>
+      <div class="clock">
+        <div id="clocktime">00:00</div>
+        <div id="clockdate">--/--/----</div>
+      </div>
+    </div>
+
+    <div id="cursor">
+      <svg viewBox="0 0 24 32">
+        <path d="M2 1 L2 25 L8 19 L13 30 L17 28 L12 17 L21 17 Z"
+        fill="white" stroke="#101820" stroke-width="1.5"/>
+      </svg>
+    </div>
   </div>
 </div>
 
-<script>
-(function(){
-"use strict";
+<script type="module">
+import * as THREE from
+"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-const $ = (id) => document.getElementById(id);
+import {OrbitControls} from
+"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js";
 
-const appNames = [
+import {CSS3DRenderer,CSS3DObject} from
+"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/renderers/CSS3DRenderer.js";
+
+
+const mount=document.getElementById("scene");
+const scene=new THREE.Scene();
+
+const camera=new THREE.PerspectiveCamera(
+  34,window.innerWidth/window.innerHeight,.1,100
+);
+
+camera.position.set(7,5.2,9.5);
+
+
+const renderer=new THREE.WebGLRenderer({
+  alpha:true,
+  antialias:true
+});
+
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+
+mount.appendChild(renderer.domElement);
+
+
+const cssRenderer=new CSS3DRenderer();
+
+cssRenderer.setSize(window.innerWidth,window.innerHeight);
+cssRenderer.domElement.style.position="absolute";
+cssRenderer.domElement.style.inset="0";
+cssRenderer.domElement.style.pointerEvents="none";
+
+mount.appendChild(cssRenderer.domElement);
+
+
+const controls=new OrbitControls(camera,renderer.domElement);
+
+controls.enableDamping=true;
+controls.dampingFactor=.055;
+controls.enablePan=false;
+controls.minDistance=5.2;
+controls.maxDistance=16;
+
+/* Wider vertical rotation range */
+controls.minPolarAngle=.05;
+controls.maxPolarAngle=Math.PI-.05;
+
+controls.target.set(0,1.45,0);
+controls.rotateSpeed=.72;
+controls.zoomSpeed=.8;
+
+
+/* LIGHTING */
+
+scene.add(new THREE.HemisphereLight(0xc8e2ff,0x182238,2.0));
+
+const keyLight=new THREE.DirectionalLight(0xffffff,3.2);
+keyLight.position.set(5,9,7);
+keyLight.castShadow=true;
+keyLight.shadow.mapSize.set(2048,2048);
+scene.add(keyLight);
+
+const rimLight=new THREE.PointLight(0x398fff,85,15);
+rimLight.position.set(-5,3,-3);
+scene.add(rimLight);
+
+const fillLight=new THREE.PointLight(0x7c5cff,42,12);
+fillLight.position.set(5,1,4);
+scene.add(fillLight);
+
+
+/* MATERIALS */
+
+const aluminum=new THREE.MeshPhysicalMaterial({
+  color:0x9eabb9,
+  metalness:.88,
+  roughness:.25,
+  clearcoat:.65,
+  clearcoatRoughness:.25
+});
+
+const darkMetal=new THREE.MeshStandardMaterial({
+  color:0x202a37,
+  metalness:.8,
+  roughness:.28
+});
+
+const black=new THREE.MeshStandardMaterial({
+  color:0x080c12,
+  metalness:.35,
+  roughness:.22
+});
+
+const keyMaterial=new THREE.MeshStandardMaterial({
+  color:0x18212d,
+  metalness:.42,
+  roughness:.38
+});
+
+const glass=new THREE.MeshPhysicalMaterial({
+  color:0x08121e,
+  metalness:.18,
+  roughness:.12,
+  clearcoat:1,
+  clearcoatRoughness:.05
+});
+
+
+/* LAPTOP ROOT */
+
+const laptop=new THREE.Group();
+scene.add(laptop);
+
+
+function box(parent,w,h,d,mat,x,y,z){
+  const geo=new THREE.BoxGeometry(w,h,d);
+  const mesh=new THREE.Mesh(geo,mat);
+
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  mesh.receiveShadow=true;
+
+  parent.add(mesh);
+
+  return mesh;
+}
+
+
+/* BASE BODY */
+
+box(laptop,5.9,.20,3.8,aluminum,0,0,0);
+box(laptop,5.72,.035,3.62,darkMetal,0,.115,0);
+
+
+/* FRONT LIP */
+
+box(laptop,5.55,.045,.09,aluminum,0,.10,1.83);
+
+
+/* HINGE CYLINDERS */
+
+function cylinder(parent,r1,r2,len,mat,x,y,z,rotation){
+  const m=new THREE.Mesh(
+    new THREE.CylinderGeometry(r1,r2,len,32),
+    mat
+  );
+
+  m.position.set(x,y,z);
+  m.rotation.z=rotation||Math.PI/2;
+  m.castShadow=true;
+
+  parent.add(m);
+
+  return m;
+}
+
+cylinder(laptop,.095,.095,1.8,darkMetal,-1.55,.18,-1.72,Math.PI/2);
+cylinder(laptop,.095,.095,1.8,darkMetal,1.55,.18,-1.72,Math.PI/2);
+
+
+/* KEYBOARD DECK */
+
+box(laptop,4.9,.025,1.75,black,0,.145,-.55);
+
+const keys=new THREE.Group();
+laptop.add(keys);
+
+const keyGeo=new THREE.BoxGeometry(.275,.045,.245);
+
+for(let row=0;row<5;row++){
+  for(let col=0;col<15;col++){
+    const k=new THREE.Mesh(keyGeo,keyMaterial);
+
+    k.position.set(
+      -2.02+col*.29,
+      .185,
+      -1.22+row*.31
+    );
+
+    k.castShadow=true;
+    keys.add(k);
+  }
+}
+
+
+/* SPACEBAR */
+
+box(laptop,1.45,.045,.20,keyMaterial,0,.185,.42);
+
+
+/* TOUCHPAD AND SEPARATE BUTTONS */
+
+const touchpad=box(
+  laptop,1.45,.025,.82,
+  new THREE.MeshStandardMaterial({
+    color:0x536170,
+    metalness:.7,
+    roughness:.27
+  }),
+  0,.16,1.12
+);
+
+touchpad.name="touchpad";
+
+const touchpadInner=box(
+  laptop,1.34,.012,.70,
+  new THREE.MeshStandardMaterial({
+    color:0x293644,
+    metalness:.45,
+    roughness:.35
+  }),
+  0,.18,1.12
+);
+
+touchpadInner.name="touchpad";
+
+const leftButton=box(
+  laptop,.70,.045,.13,aluminum,-.37,.17,1.64
+);
+
+leftButton.name="leftButton";
+
+const rightButton=box(
+  laptop,.70,.045,.13,aluminum,.37,.17,1.64
+);
+
+rightButton.name="rightButton";
+
+
+/* BOTTOM RUBBER FEET */
+
+for(const x of [-2.45,2.45]){
+  for(const z of [-1.55,1.55]){
+    box(laptop,.32,.06,.18,black,x,-.13,z);
+  }
+}
+
+
+/* LID GROUP */
+
+const lid=new THREE.Group();
+laptop.add(lid);
+
+lid.position.set(0,.19,-1.75);
+
+
+/* SCREEN SHELL */
+
+box(lid,5.9,3.72,.16,aluminum,0,1.86,0);
+box(lid,5.72,3.54,.035,black,0,1.86,.095);
+box(lid,5.57,3.39,.025,glass,0,1.86,.12);
+
+
+/* CAMERA */
+
+const cameraDot=new THREE.Mesh(
+  new THREE.SphereGeometry(.035,16,16),
+  black
+);
+
+cameraDot.position.set(0,3.56,.15);
+lid.add(cameraDot);
+
+
+/* SCREEN DOM */
+
+const screenElement=document.getElementById("screen-ui");
+
+const screenObject=new CSS3DObject(screenElement);
+
+screenObject.position.set(0,1.86,.145);
+screenObject.scale.set(5.48/960,3.43/600,1);
+
+lid.add(screenObject);
+
+/* Allow real screen interaction */
+screenElement.style.pointerEvents="auto";
+
+
+/* LOWER BEZEL LOGO */
+
+const logoCanvas=document.createElement("canvas");
+
+logoCanvas.width=512;
+logoCanvas.height=80;
+
+const ctx=logoCanvas.getContext("2d");
+
+ctx.fillStyle="#d5e2f2";
+ctx.font="bold 42px Arial";
+ctx.textAlign="center";
+ctx.fillText("BLUCKY PRIME",256,53);
+
+const logoTexture=new THREE.CanvasTexture(logoCanvas);
+
+const logo=new THREE.Mesh(
+  new THREE.PlaneGeometry(1.2,.18),
+  new THREE.MeshBasicMaterial({
+    map:logoTexture,
+    transparent:true
+  })
+);
+
+logo.position.set(0,.16,.15);
+lid.add(logo);
+
+
+/* FLOATING PRESENTATION */
+
+const halo=new THREE.Mesh(
+  new THREE.CircleGeometry(4.3,80),
+  new THREE.MeshBasicMaterial({
+    color:0x1c69b7,
+    transparent:true,
+    opacity:.10,
+    side:THREE.DoubleSide
+  })
+);
+
+halo.rotation.x=-Math.PI/2;
+halo.position.y=-.6;
+
+scene.add(halo);
+
+
+/* SCREEN APP LOGIC */
+
+const apps=[
   "browser","projects","notes","calculator",
   "files","terminal","editor","about"
 ];
 
-function openApp(name){
-  appNames.forEach(n => {
-    const el = $("app-" + n);
-    if(el) el.classList.remove("active");
-  });
-
-  const target = $("app-" + name);
-  if(target) target.classList.add("active");
-
-  $("startMenu").classList.remove("show");
-
-  if(name === "editor") runCode();
-  if(name === "notes") loadNotes();
-}
 
 function closeApps(){
-  appNames.forEach(n => {
-    const el = $("app-" + n);
-    if(el) el.classList.remove("active");
+  apps.forEach(a=>{
+    document.getElementById("app-"+a).classList.remove("active");
   });
 }
 
-document.querySelectorAll("[data-app]").forEach(button => {
-  button.addEventListener("click", () => {
-    openApp(button.dataset.app);
-  });
-});
 
-document.querySelectorAll("[data-launch]").forEach(button => {
-  button.addEventListener("click", () => {
-    openApp(button.dataset.launch);
-  });
-});
+function openApp(name){
+  closeApps();
 
-document.querySelectorAll("[data-close]").forEach(button => {
-  button.addEventListener("click", closeApps);
-});
+  const el=document.getElementById("app-"+name);
 
-document.querySelectorAll("[data-minimize]").forEach(button => {
-  button.addEventListener("click", closeApps);
-});
+  if(el)el.classList.add("active");
 
-$("startButton").addEventListener("click", () => {
-  $("startMenu").classList.toggle("show");
-});
+  document.getElementById("startmenu").classList.remove("show");
 
-$("desktop").addEventListener("click", (event) => {
-  if(event.target === $("desktop")) {
-    $("startMenu").classList.remove("show");
+  if(name==="notes"){
+    document.getElementById("notes").value=
+      localStorage.getItem("bp-v2-notes")||"";
   }
+
+  if(name==="editor")runCode();
+}
+
+
+document.querySelectorAll("[data-app]").forEach(b=>{
+  b.addEventListener("click",()=>openApp(b.dataset.app));
 });
+
+document.querySelectorAll("[data-launch]").forEach(b=>{
+  b.addEventListener("click",()=>openApp(b.dataset.launch));
+});
+
+document.querySelectorAll("[data-close]").forEach(b=>{
+  b.addEventListener("click",closeApps);
+});
+
+
+document.getElementById("start").addEventListener("click",()=>{
+  document.getElementById("startmenu").classList.toggle("show");
+});
+
+
+document.getElementById("notes").addEventListener("input",e=>{
+  localStorage.setItem("bp-v2-notes",e.target.value);
+});
+
 
 /* CLOCK */
 
 function updateClock(){
-  const now = new Date();
+  const d=new Date();
 
-  $("clockTime").textContent =
-    now.toLocaleTimeString([], {
-      hour:"2-digit",
-      minute:"2-digit"
-    });
+  document.getElementById("clocktime").textContent=
+    d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
 
-  $("clockDate").textContent =
-    now.toLocaleDateString();
+  document.getElementById("clockdate").textContent=
+    d.toLocaleDateString();
 
-  $("topDate").textContent =
-    now.toLocaleDateString([], {
+  document.getElementById("topdate").textContent=
+    d.toLocaleDateString([],{
       weekday:"short",
       month:"short",
       day:"numeric"
@@ -1066,70 +1037,51 @@ function updateClock(){
 updateClock();
 setInterval(updateClock,1000);
 
-/* NOTES */
-
-function loadNotes(){
-  $("notesArea").value =
-    localStorage.getItem("bp_virtual_notes") || "";
-}
-
-$("notesArea").addEventListener("input", () => {
-  localStorage.setItem(
-    "bp_virtual_notes",
-    $("notesArea").value
-  );
-});
 
 /* CALCULATOR */
 
-let calcExpression = "";
+let expression="";
 
-function updateCalc(){
-  $("calcDisplay").textContent =
-    calcExpression || "0";
-}
+document.querySelectorAll("[data-calc]").forEach(b=>{
+  b.addEventListener("click",()=>{
+    const v=b.dataset.calc;
 
-document.querySelectorAll("[data-calc]").forEach(button => {
-  button.addEventListener("click", () => {
-    const value = button.dataset.calc;
-
-    if(value === "clear"){
-      calcExpression = "";
-    } else if(value === "="){
+    if(v==="clear"){
+      expression="";
+    }
+    else if(v==="="){
       try{
-        if(!/^[0-9+\-*/.() ]+$/.test(calcExpression)){
-          throw new Error("Invalid");
-        }
+        if(
+          expression.length>80 ||
+          !/^[0-9+\-*/(). ]+$/.test(expression)
+        )throw 0;
 
-        const result = Function(
-          '"use strict";return (' + calcExpression + ')'
+        const result=Function(
+          '"use strict";return ('+expression+')'
         )();
 
-        if(!Number.isFinite(result)){
-          throw new Error("Invalid");
-        }
+        if(!Number.isFinite(result))throw 0;
 
-        calcExpression = String(
-          Number(result.toFixed(8))
-        );
+        expression=String(Number(result.toFixed(8)));
 
-      }catch(error){
-        calcExpression = "Error";
-      }
-    }else{
-      if(calcExpression === "Error") calcExpression = "";
-      if(calcExpression.length < 30){
-        calcExpression += value;
+      }catch(e){
+        expression="Error";
       }
     }
+    else{
+      if(expression==="Error")expression="";
+      expression+=v;
+    }
 
-    updateCalc();
+    document.getElementById("calcdisplay").textContent=
+      expression||"0";
   });
 });
 
+
 /* BROWSER */
 
-$("browserPortfolio").addEventListener("click", () => {
+document.getElementById("visit").addEventListener("click",()=>{
   window.open(
     "https://bluckyprime.github.io/bluckyweb/",
     "_blank",
@@ -1137,124 +1089,252 @@ $("browserPortfolio").addEventListener("click", () => {
   );
 });
 
-$("browserGo").addEventListener("click", () => {
-  const value = $("browserAddress").value.trim();
+
+document.getElementById("go").addEventListener("click",()=>{
+  let value=document.getElementById("address").value.trim();
 
   if(value.includes("bluckyprime.github.io")){
     window.open(
-      "https://" + value.replace(/^https?:\/\//,""),
+      "https://"+value.replace(/^https?:\/\//,""),
       "_blank",
       "noopener"
     );
-  }else{
-    $("browserPage").innerHTML =
-      "<h2>Mini Browser</h2>" +
-      "<p>This demo browser only opens approved BLUCKY links.</p>" +
-      "<p>Try bluckyprime.github.io</p>";
+  }
+  else{
+    document.getElementById("browserpage").innerHTML=
+      "<h2>Mini Browser</h2><p>Try bluckyprime.github.io</p>";
   }
 });
+
 
 /* CODE EDITOR */
 
 function runCode(){
-  const code = $("codeArea").value;
-  $("codePreview").srcdoc = code;
+  document.getElementById("preview").srcdoc=
+    document.getElementById("code").value;
 }
 
-$("runCode").addEventListener("click", runCode);
+document.getElementById("run").addEventListener("click",runCode);
+
 
 /* TERMINAL */
 
-function terminalWrite(text){
-  const output = $("terminalOutput");
-  output.textContent += text + "\n";
-  output.scrollTop = output.scrollHeight;
+const term=document.getElementById("termout");
+
+function writeTerm(t){
+  term.textContent+=t+"\n";
+  term.scrollTop=term.scrollHeight;
 }
 
-$("terminalInput").addEventListener("keydown", event => {
-  if(event.key !== "Enter") return;
 
-  const command = $("terminalInput").value.trim();
-  $("terminalInput").value = "";
+document.getElementById("terminalinput").addEventListener(
+  "keydown",e=>{
+    if(e.key!=="Enter")return;
 
-  terminalWrite("> " + command);
+    const cmd=e.target.value.trim().toLowerCase();
 
-  const parts = command.split(/\s+/);
-  const cmd = (parts[0] || "").toLowerCase();
+    e.target.value="";
 
-  if(cmd === "help"){
-    terminalWrite(
-      "Available commands:\n" +
-      "help  - Show commands\n" +
-      "about - About this virtual computer\n" +
-      "date  - Show current date\n" +
-      "time  - Show current time\n" +
-      "clear - Clear terminal\n" +
-      "projects - Open project window\n" +
-      "whoami - Show current environment"
-    );
-  }else if(cmd === "about"){
-    terminalWrite("BLUCKY Virtual Laptop v1.0");
-  }else if(cmd === "date"){
-    terminalWrite(new Date().toDateString());
-  }else if(cmd === "time"){
-    terminalWrite(new Date().toLocaleTimeString());
-  }else if(cmd === "clear"){
-    $("terminalOutput").textContent = "";
-  }else if(cmd === "projects"){
-    openApp("projects");
-  }else if(cmd === "whoami"){
-    terminalWrite("guest@blucky-virtual-laptop");
-  }else if(cmd){
-    terminalWrite("Command not found. Type help.");
+    writeTerm("> "+cmd);
+
+    if(cmd==="help"){
+      writeTerm("help, about, date, time, clear, projects, whoami");
+    }
+    else if(cmd==="about"){
+      writeTerm("BLUCKY Virtual Laptop V2");
+    }
+    else if(cmd==="date"){
+      writeTerm(new Date().toDateString());
+    }
+    else if(cmd==="time"){
+      writeTerm(new Date().toLocaleTimeString());
+    }
+    else if(cmd==="clear"){
+      term.textContent="";
+    }
+    else if(cmd==="projects"){
+      openApp("projects");
+    }
+    else if(cmd==="whoami"){
+      writeTerm("guest@blucky-virtual-laptop");
+    }
+    else if(cmd){
+      writeTerm("Command not found. Type help.");
+    }
+  }
+);
+
+
+/* TOUCHPAD CURSOR */
+
+const raycaster=new THREE.Raycaster();
+const pointer=new THREE.Vector2();
+
+const cursor=document.getElementById("cursor");
+
+const screenRect=()=>screenElement.getBoundingClientRect();
+
+let cursorX=480;
+let cursorY=300;
+
+let padActive=false;
+let lastPointerX=0;
+let lastPointerY=0;
+
+
+function showCursor(){
+  cursor.style.display="block";
+  cursor.style.left=cursorX+"px";
+  cursor.style.top=cursorY+"px";
+}
+
+
+function moveVirtualCursor(dx,dy){
+  cursorX=Math.max(2,Math.min(940,cursorX+dx*1.8));
+  cursorY=Math.max(2,Math.min(580,cursorY+dy*1.8));
+
+  showCursor();
+}
+
+
+function screenClick(button){
+  const rect=screenRect();
+
+  const x=rect.left+(cursorX/960)*rect.width;
+  const y=rect.top+(cursorY/600)*rect.height;
+
+  const target=document.elementFromPoint(x,y);
+
+  if(!target)return;
+
+  const type=button===2?"contextmenu":"click";
+
+  target.dispatchEvent(new MouseEvent(type,{
+    bubbles:true,
+    cancelable:true,
+    view:window,
+    clientX:x,
+    clientY:y,
+    button:button
+  }));
+}
+
+
+function getHit(event){
+  const rect=renderer.domElement.getBoundingClientRect();
+
+  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+
+  raycaster.setFromCamera(pointer,camera);
+
+  return raycaster.intersectObjects(
+    [touchpad,touchpadInner,leftButton,rightButton],
+    false
+  );
+}
+
+
+/* Pointer down */
+
+renderer.domElement.addEventListener("pointerdown",e=>{
+  const hits=getHit(e);
+
+  if(!hits.length)return;
+
+  const name=hits[0].object.name;
+
+  if(name==="touchpad"){
+    padActive=true;
+
+    lastPointerX=e.clientX;
+    lastPointerY=e.clientY;
+
+    renderer.domElement.setPointerCapture(e.pointerId);
+
+    showCursor();
+
+    e.preventDefault();
+  }
+  else if(name==="leftButton"){
+    screenClick(0);
+    e.preventDefault();
+  }
+  else if(name==="rightButton"){
+    screenClick(2);
+    e.preventDefault();
   }
 });
 
-/* KEYBOARD VISUAL */
 
-const keyboard = $("keyboard");
+/* Pointer move — desktop and mobile */
 
-for(let i=0;i<56;i++){
-  const key = document.createElement("div");
-  key.className = "key";
-  if(i === 49) key.classList.add("space");
-  keyboard.appendChild(key);
+renderer.domElement.addEventListener("pointermove",e=>{
+  if(!padActive)return;
+
+  const dx=e.clientX-lastPointerX;
+  const dy=e.clientY-lastPointerY;
+
+  lastPointerX=e.clientX;
+  lastPointerY=e.clientY;
+
+  moveVirtualCursor(dx,dy);
+});
+
+
+renderer.domElement.addEventListener("pointerup",()=>{
+  padActive=false;
+});
+
+renderer.domElement.addEventListener("pointercancel",()=>{
+  padActive=false;
+});
+
+
+/* ANIMATION */
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  controls.update();
+
+  const t=performance.now()*.001;
+
+  laptop.position.y=Math.sin(t*.8)*.075;
+  laptop.rotation.y=Math.sin(t*.22)*.035;
+
+  halo.material.opacity=.07+Math.sin(t)*.018;
+
+  renderer.render(scene,camera);
+  cssRenderer.render(scene,camera);
 }
 
-/* 3D TILT */
+animate();
 
-const laptop = $("laptop");
 
-let tiltEnabled = window.matchMedia(
-  "(hover: hover) and (pointer: fine)"
-).matches;
+/* RESPONSIVE */
 
-if(tiltEnabled){
-  document.addEventListener("mousemove", event => {
-    const x = (event.clientX / window.innerWidth - .5);
-    const y = (event.clientY / window.innerHeight - .5);
+function resize(){
+  camera.aspect=window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
 
-    laptop.style.transform =
-      `rotateX(${5 - y*5}deg) rotateY(${-5 + x*8}deg)`;
-  });
+  renderer.setSize(window.innerWidth,window.innerHeight);
+  cssRenderer.setSize(window.innerWidth,window.innerHeight);
 
-  document.addEventListener("mouseleave", () => {
-    laptop.style.transform =
-      "rotateX(5deg) rotateY(-5deg)";
-  });
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 }
 
-/* ESCAPE */
+window.addEventListener("resize",resize);
 
-document.addEventListener("keydown", event => {
-  if(event.key === "Escape"){
+
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
     closeApps();
-    $("startMenu").classList.remove("show");
+
+    document.getElementById("startmenu").classList.remove("show");
   }
 });
 
-})();
 </script>
-
 </body>
 </html>
