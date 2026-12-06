@@ -199,9 +199,30 @@
 
   if(!laptop || !button) return;
 
+  const frame = laptop.querySelector(".bp-laptop-stage iframe");
+
+  function syncLaptopViewMode() {
+
+    if (!frame || !frame.contentWindow) return;
+
+    frame.contentWindow.postMessage({
+      type: "bp-laptop-view-mode",
+      expanded: laptop.classList.contains("bp-expanded")
+    }, "*");
+
+  }
+
+  // Also synchronize after the iframe finishes loading.
+  if (frame) {
+    frame.addEventListener("load", syncLaptopViewMode);
+  }
+
   button.addEventListener("click",function(){
 
     const expanded = laptop.classList.toggle("bp-expanded");
+
+    // Synchronize the iframe camera with fullscreen mode.
+    syncLaptopViewMode();
 
     button.setAttribute(
       "aria-label",
