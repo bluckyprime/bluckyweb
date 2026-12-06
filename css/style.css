@@ -2327,3 +2327,51 @@ h2 span {
 
 /* END BLUCKY PRIME V7 */
 
+
+
+
+/* ============================================================
+   BLUCKY PRIME V8 — CLEAN DARK BLUE BACKGROUND
+   ============================================================ */
+
+html,
+body {
+    background: #07152a !important;
+    background-color: #07152a !important;
+}
+
+body {
+    background-image: none !important;
+}
+
+/* Remove the old photographic background completely. */
+
+.site-background {
+    position: fixed !important;
+    inset: 0 !important;
+
+    background:
+        linear-gradient(
+            145deg,
+            #07152a 0%,
+            #091b35 52%,
+            #061226 100%
+        ) !important;
+
+    overflow: hidden !important;
+}
+
+.site-background::before,
+.site-background::after {
+    display: none !important;
+    content: none !important;
+    background: none !important;
+    opacity: 0 !important;
+}
+
+/* Keep the normal header brand and navigation intact. */
+
+/* ============================================================
+   END V8 BACKGROUND
+   ============================================================ */
+
