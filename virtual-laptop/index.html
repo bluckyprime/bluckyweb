@@ -1351,6 +1351,47 @@ renderer.domElement.style.touchAction = "none";
 const interactionPointers = new Map();
 const backgroundPointers = new Map();
 
+
+/* BLUCKY PRIME V6 — TRUE MODEL CENTER */
+
+/*
+  Calculate the actual 3D laptop model centre.
+  Preserve the original camera direction and
+  original maximum zoom-out distance.
+*/
+
+const bpLaptopBounds = new THREE.Box3().setFromObject(laptop);
+
+const bpLaptopCenter = bpLaptopBounds.getCenter(
+  new THREE.Vector3()
+);
+
+if (
+  Number.isFinite(bpLaptopCenter.x) &&
+  Number.isFinite(bpLaptopCenter.y) &&
+  Number.isFinite(bpLaptopCenter.z) &&
+  !bpLaptopBounds.isEmpty()
+) {
+
+  const bpOriginalCameraDirection = camera.position
+    .clone()
+    .sub(controls.target)
+    .normalize();
+
+  controls.target.copy(bpLaptopCenter);
+
+  camera.position
+    .copy(bpLaptopCenter)
+    .add(
+      bpOriginalCameraDirection.multiplyScalar(16)
+    );
+
+  camera.lookAt(controls.target);
+}
+
+/* End V6 true model centre */
+
+
 const orbitState = new THREE.Spherical();
 
 orbitState.setFromVector3(
