@@ -2081,3 +2081,77 @@ h2 span {
 
 }
 
+
+
+
+
+/* ==========================================================
+   BLUCKY PRIME V6 — CENTERED EXPANDED VIEWPORT
+   ========================================================== */
+
+/*
+  Keep the enlarged rendering viewport exactly centred
+  over the original website laptop stage.
+
+  220% rendering area is preserved so the laptop can
+  extend beyond the old invisible boundary.
+*/
+
+.bp-laptop-stage {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+.bp-laptop-stage iframe {
+  position: absolute !important;
+
+  width: 220% !important;
+  height: 220% !important;
+
+  max-width: none !important;
+  max-height: none !important;
+
+  left: 50% !important;
+  top: 50% !important;
+
+  right: auto !important;
+  bottom: auto !important;
+  inset: auto !important;
+
+  transform: translate(-50%, -50%) !important;
+
+  display: block !important;
+
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+
+  z-index: 1 !important;
+}
+
+/* Keep website controls above the laptop. */
+
+.hero-content {
+  position: relative !important;
+  z-index: 6 !important;
+}
+
+.bp-laptop-expand {
+  z-index: 100 !important;
+}
+
+/* Preserve fullscreen alignment. */
+
+.bp-expanded .bp-laptop-stage {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.bp-expanded .bp-laptop-stage iframe {
+  width: 220% !important;
+  height: 220% !important;
+}
+
+/* End V6 centred viewport */
+
