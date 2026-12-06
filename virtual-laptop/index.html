@@ -647,7 +647,7 @@ const scene=new THREE.Scene();
 
 const BP_VIEWPORT_SCALE = 2.2;
 const BP_BASE_CAMERA_FOV = 34;
-const BP_FULLSCREEN_SIZE = 1.2;
+const BP_FULLSCREEN_SIZE = 1.32;
 
 const BP_INITIAL_VIEWPORT_HEIGHT = window.innerHeight;
 
@@ -669,6 +669,7 @@ const camera = new THREE.PerspectiveCamera(
 );
 
 let BP_IS_EXPANDED = false;
+let BP_SAVED_ORBIT = null;
 
 function BP_updateCameraView() {
 
@@ -709,7 +710,46 @@ window.addEventListener("message", function(event) {
     return;
   }
 
-  BP_IS_EXPANDED = !!data.expanded;
+  const shouldExpand = !!data.expanded;
+
+  // Enter fullscreen: save the current angle first.
+  if (shouldExpand && !BP_IS_EXPANDED) {
+
+    BP_SAVED_ORBIT = orbitState.clone();
+
+    BP_IS_EXPANDED = true;
+    BP_updateCameraView();
+
+    // Face the laptop screen directly toward the viewer.
+    // A slight elevated angle keeps some keyboard visible.
+    orbitState.setFromVector3(
+      new THREE.Vector3(0, 0.36, 16)
+    );
+
+    updateCameraFromOrbit();
+
+    return;
+  }
+
+  // Exit fullscreen: restore the previous camera angle.
+  if (!shouldExpand && BP_IS_EXPANDED) {
+
+    BP_IS_EXPANDED = false;
+    BP_updateCameraView();
+
+    if (BP_SAVED_ORBIT) {
+
+      orbitState.copy(BP_SAVED_ORBIT);
+
+      updateCameraFromOrbit();
+
+      BP_SAVED_ORBIT = null;
+    }
+
+    return;
+  }
+
+  BP_IS_EXPANDED = shouldExpand;
   BP_updateCameraView();
 
 });
