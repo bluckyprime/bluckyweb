@@ -1492,19 +1492,49 @@ function getInteractionHit(event) {
 
   if (!hits.length) return null;
 
-  const object = hits[0].object;
+  // Only the real laptop and its nearby blue base
+  // are allowed to receive rotation gestures.
+  const BLUE_BASE_TOUCH_RADIUS = 1.85;
 
-  // Touchpad and its buttons retain their own functions.
-  if ([
-    "touchpad",
-    "touchpadInner",
-    "leftButton",
-    "rightButton"
-  ].includes(object.name)) {
-    return null;
+  for (const hit of hits) {
+
+    const object = hit.object;
+
+    // Preserve the virtual touchpad and its buttons.
+    if ([
+      "touchpad",
+      "touchpadInner",
+      "leftButton",
+      "rightButton"
+    ].includes(object.name)) {
+      return null;
+    }
+
+    // The blue halo is visually large, but its
+    // interactive area is restricted to the laptop.
+    if (object === halo) {
+
+      const localPoint = hit.point.clone();
+
+      halo.worldToLocal(localPoint);
+
+      const distanceFromCenter = Math.hypot(
+        localPoint.x,
+        localPoint.z
+      );
+
+      if (distanceFromCenter > BLUE_BASE_TOUCH_RADIUS) {
+        continue;
+      }
+
+    }
+
+    return hit;
   }
 
-  return hits[0];
+  // Everything outside the laptop/base is
+  // treated as normal website scrolling space.
+  return null;
 }
 
 
