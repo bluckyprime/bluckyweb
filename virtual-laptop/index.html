@@ -637,24 +637,14 @@ const mount=document.getElementById("scene");
 const scene=new THREE.Scene();
 
 
-const BP_VIEWPORT_EXPANSION = 2.2;
-
-const BP_BASE_CAMERA_FOV = 34;
-
-const BP_EXPANDED_CAMERA_FOV =
-  2 * Math.atan(
-    BP_VIEWPORT_EXPANSION *
-    Math.tan(THREE.MathUtils.degToRad(
-      BP_BASE_CAMERA_FOV / 2
-    ))
-  ) * 180 / Math.PI;
 
 const camera = new THREE.PerspectiveCamera(
-  BP_EXPANDED_CAMERA_FOV,
+  34,
   window.innerWidth / window.innerHeight,
   .1,
   100
 );
+
 
 
 camera.position.set(7,5.2,9.5);
