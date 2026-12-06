@@ -1446,25 +1446,119 @@ const interactionPointer = new THREE.Vector2();
 
 /* Parent website scrolling */
 
+
+let backgroundInertiaVelocity = 0;
+let backgroundInertiaFrame = 0;
+
+
+/* Parent website scrolling — instant movement */
+
 function scrollParentBy(dx, dy) {
 
   try {
 
-    if (window.parent && window.parent !== window) {
-      window.parent.scrollBy(dx, dy);
-    } else {
-      window.scrollBy(dx, dy);
-    }
+    const target =
+      (window.parent && window.parent !== window)
+        ? window.parent
+        : window;
+
+    const doc = target.document;
+    const root = doc.documentElement;
+    const body = doc.body;
+
+    const oldRootBehavior = root.style.scrollBehavior;
+    const oldBodyBehavior = body ? body.style.scrollBehavior : "";
+
+    root.style.scrollBehavior = "auto";
+    if (body) body.style.scrollBehavior = "auto";
+
+    target.scrollTo({
+      left: target.scrollX + dx,
+      top: target.scrollY + dy,
+      behavior: "instant"
+    });
+
+    root.style.scrollBehavior = oldRootBehavior;
+    if (body) body.style.scrollBehavior = oldBodyBehavior;
 
   } catch (error) {
 
-    window.parent.postMessage({
-      type: "bp-laptop-parent-scroll",
-      dx: dx,
-      dy: dy
-    }, "*");
+    try {
+      window.parent.postMessage({
+        type: "bp-laptop-parent-scroll",
+        dx: dx,
+        dy: dy
+      }, "*");
+    } catch (ignored) {}
 
   }
+}
+
+
+/* Stop an existing momentum animation */
+
+function stopBackgroundInertia() {
+
+  if (backgroundInertiaFrame) {
+    cancelAnimationFrame(backgroundInertiaFrame);
+  }
+
+  backgroundInertiaFrame = 0;
+  backgroundInertiaVelocity = 0;
+}
+
+
+/* Start natural-feeling scroll momentum */
+
+function startBackgroundInertia() {
+
+  if (backgroundInertiaFrame) {
+    cancelAnimationFrame(backgroundInertiaFrame);
+  }
+
+  backgroundInertiaFrame = 0;
+
+  if (Math.abs(backgroundInertiaVelocity) < 0.35) {
+    backgroundInertiaVelocity = 0;
+    return;
+  }
+
+  let previousFrameTime = performance.now();
+
+  function animateBackgroundScroll(now) {
+
+    const elapsed = Math.min(
+      2,
+      (now - previousFrameTime) / 16.67
+    );
+
+    previousFrameTime = now;
+
+    scrollParentBy(
+      0,
+      backgroundInertiaVelocity * elapsed
+    );
+
+    backgroundInertiaVelocity *= Math.pow(
+      0.92,
+      elapsed
+    );
+
+    if (Math.abs(backgroundInertiaVelocity) > 0.25) {
+
+      backgroundInertiaFrame =
+        requestAnimationFrame(animateBackgroundScroll);
+
+    } else {
+
+      backgroundInertiaVelocity = 0;
+      backgroundInertiaFrame = 0;
+
+    }
+  }
+
+  backgroundInertiaFrame =
+    requestAnimationFrame(animateBackgroundScroll);
 }
 
 
@@ -1650,8 +1744,12 @@ renderer.domElement.addEventListener(
     }
 
     // Blank transparent area = website scrolling.
+    stopBackgroundInertia();
+
     backgroundPointers.set(e.pointerId, {
-      lastY: e.clientY
+      lastY: e.clientY,
+      lastTime: performance.now(),
+      velocity: 0
     });
 
     try {
@@ -1678,11 +1776,26 @@ renderer.domElement.addEventListener(
 
       const state = backgroundPointers.get(e.pointerId);
 
+      const now = performance.now();
+
       const deltaY = state.lastY - e.clientY;
 
-      state.lastY = e.clientY;
+      const deltaTime = Math.max(
+        1,
+        now - state.lastTime
+      );
 
-      // Slightly increase touch-drag scrolling sensitivity.
+      state.lastY = e.clientY;
+      state.lastTime = now;
+
+      const instantVelocity =
+        (deltaY / deltaTime) * 16.67;
+
+      state.velocity =
+        state.velocity * 0.55 +
+        instantVelocity * 0.45;
+
+      // Immediate finger-following scroll.
       scrollParentBy(0, deltaY * 1.25);
 
       e.preventDefault();
@@ -1801,7 +1914,18 @@ function finishLaptopInteraction(e) {
 
 function finishBackgroundInteraction(e) {
 
+  const state = backgroundPointers.get(e.pointerId);
+
   backgroundPointers.delete(e.pointerId);
+
+  if (state && backgroundPointers.size === 0) {
+
+    backgroundInertiaVelocity =
+      state.velocity * 1.25;
+
+    startBackgroundInertia();
+
+  }
 }
 
 
