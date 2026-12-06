@@ -685,6 +685,20 @@ controls.target.set(0,1.45,0);
 controls.rotateSpeed=.72;
 controls.zoomSpeed=.8;
 
+/* TOUCH ONLY — DISABLE MOUSE ROTATION */
+controls.mouseButtons = {
+  LEFT: null,
+  MIDDLE: null,
+  RIGHT: null
+};
+
+/* START AT MAXIMUM ZOOM-OUT DISTANCE */
+camera.position.copy(controls.target).add(
+  new THREE.Vector3(0.43,0.36,0.83)
+    .normalize()
+    .multiplyScalar(16)
+);
+
 
 /* LIGHTING */
 
@@ -957,6 +971,20 @@ halo.rotation.x=-Math.PI/2;
 halo.position.y=-.6;
 
 scene.add(halo);
+
+/* BLUE BASE RESPONDS TO TOUCH */
+renderer.domElement.addEventListener("pointerdown",e=>{
+  if(e.pointerType === "touch"){
+    halo.userData.touchGlow = .15;
+    halo.userData.touchScale = .09;
+  }
+});
+
+renderer.domElement.addEventListener("pointerup",e=>{
+  if(e.pointerType === "touch"){
+    halo.userData.touchGlow = .04;
+  }
+});
 
 
 /* SCREEN APP LOGIC */
@@ -1303,7 +1331,16 @@ function animate(){
   laptop.position.y=Math.sin(t*.8)*.075;
   laptop.rotation.y=Math.sin(t*.22)*.035;
 
-  halo.material.opacity=.07+Math.sin(t)*.018;
+  halo.material.opacity =
+  (halo.userData.touchGlow || 0) +
+  .07 + Math.sin(t)*.018;
+
+halo.userData.touchGlow *= .90;
+halo.scale.setScalar(
+  1 + (halo.userData.touchScale || 0)
+);
+
+halo.userData.touchScale *= .90;
 
   renderer.render(scene,camera);
   cssRenderer.render(scene,camera);
