@@ -24,26 +24,9 @@
         settings = await response.json();
       }
 
-      if (settings.background_image) {
-        const cleanPath = String(
-          settings.background_image
-        ).replace(/^\/+/, "");
-
-        const imageURL = new URL(
-          cleanPath,
-          location.origin + BASE
-        ).href;
-
-        backgroundImage = new Image();
-        backgroundImage.src = imageURL;
-
-        try {
-          await backgroundImage.decode();
-        } catch (error) {
-          backgroundImage = null;
-          console.warn("Background preload failed:", error);
-        }
-      }
+      // V8: The old photographic background is intentionally disabled.
+      // Keep loading site settings for other website features.
+      backgroundImage = null;
     } catch (error) {
       console.warn("Initial settings preload failed:", error);
     }
@@ -64,7 +47,7 @@
 <meta name="description" content="BLUCKY PRIME — Independent web developer and digital creator.">
 <title>BLUCKY PRIME | Web Developer</title>
 
-<link rel="stylesheet" href="css/style.css?v=neon-escape-v1">
+<link rel="stylesheet" href="css/style.css?v=bp-v8">
 <link rel="stylesheet" href="css/responsive.css">
 <link rel="stylesheet" href="css/animations.css">
 </head>
