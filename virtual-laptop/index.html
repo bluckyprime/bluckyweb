@@ -685,12 +685,16 @@ controls.target.set(0,1.45,0);
 controls.rotateSpeed=.72;
 controls.zoomSpeed=.8;
 
-/* TOUCH ONLY — DISABLE MOUSE ROTATION */
-controls.mouseButtons = {
-  LEFT: null,
-  MIDDLE: null,
-  RIGHT: null
-};
+/*
+  OrbitControls input is disabled.
+  Custom hit-tested controls are used below.
+  This prevents the invisible canvas area from
+  responding to rotation or zoom gestures.
+*/
+controls.enabled = false;
+controls.enableRotate = false;
+controls.enableZoom = false;
+controls.enablePan = false;
 
 /* START AT MAXIMUM ZOOM-OUT DISTANCE */
 camera.position.copy(controls.target).add(
@@ -698,6 +702,8 @@ camera.position.copy(controls.target).add(
     .normalize()
     .multiplyScalar(16)
 );
+
+camera.lookAt(controls.target);
 
 
 /* LIGHTING */
@@ -972,19 +978,7 @@ halo.position.y=-.6;
 
 scene.add(halo);
 
-/* BLUE BASE RESPONDS TO TOUCH */
-renderer.domElement.addEventListener("pointerdown",e=>{
-  if(e.pointerType === "touch"){
-    halo.userData.touchGlow = .15;
-    halo.userData.touchScale = .09;
-  }
-});
-
-renderer.domElement.addEventListener("pointerup",e=>{
-  if(e.pointerType === "touch"){
-    halo.userData.touchGlow = .04;
-  }
-});
+/* Blue base response is handled by hit-tested controls below. */
 
 
 /* SCREEN APP LOGIC */
@@ -1319,12 +1313,253 @@ renderer.domElement.addEventListener("pointercancel",()=>{
 });
 
 
+/* BLUCKY PRIME V4 — PRECISE LAPTOP/BASE INTERACTION */
+
+/*
+  Interaction is allowed only when the pointer starts
+  on an actual laptop mesh or on the blue base.
+
+  The transparent canvas around the model is not an
+  interaction target.
+*/
+
+const interactionPointers = new Map();
+
+const orbitState = new THREE.Spherical();
+
+orbitState.setFromVector3(
+  camera.position.clone().sub(controls.target)
+);
+
+camera.lookAt(controls.target);
+
+let previousPinchDistance = 0;
+
+const interactionRay = new THREE.Raycaster();
+const interactionPointer = new THREE.Vector2();
+
+
+function getInteractionHit(event){
+
+  const rect = renderer.domElement.getBoundingClientRect();
+
+  interactionPointer.x =
+    ((event.clientX - rect.left) / rect.width) * 2 - 1;
+
+  interactionPointer.y =
+    -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+  interactionRay.setFromCamera(
+    interactionPointer,
+    camera
+  );
+
+  const hits = interactionRay.intersectObjects(
+    [laptop, halo],
+    true
+  );
+
+  if(!hits.length) return null;
+
+  const object = hits[0].object;
+
+  // Keep the virtual laptop touchpad functions working.
+  if([
+    "touchpad",
+    "leftButton",
+    "rightButton"
+  ].includes(object.name)){
+    return null;
+  }
+
+  return hits[0];
+}
+
+
+function updateCameraFromOrbit(){
+
+  orbitState.radius = THREE.MathUtils.clamp(
+    orbitState.radius,
+    5.2,
+    16
+  );
+
+  orbitState.phi = THREE.MathUtils.clamp(
+    orbitState.phi,
+    .05,
+    Math.PI - .05
+  );
+
+  camera.position
+    .setFromSpherical(orbitState)
+    .add(controls.target);
+
+  camera.lookAt(controls.target);
+}
+
+
+function getPointerDistance(){
+
+  const points = Array.from(
+    interactionPointers.values()
+  );
+
+  if(points.length < 2) return 0;
+
+  const dx = points[0].x - points[1].x;
+  const dy = points[0].y - points[1].y;
+
+  return Math.sqrt(dx * dx + dy * dy);
+}
+
+
+/* Start interaction only on the laptop or blue base. */
+
+renderer.domElement.addEventListener(
+  "pointerdown",
+  e => {
+
+    const hit = getInteractionHit(e);
+
+    if(!hit) return;
+
+    interactionPointers.set(e.pointerId, {
+      x: e.clientX,
+      y: e.clientY
+    });
+
+    try {
+      renderer.domElement.setPointerCapture(e.pointerId);
+    } catch(err) {}
+
+    if(interactionPointers.size === 2){
+      previousPinchDistance = getPointerDistance();
+    }
+
+    if(e.pointerType === "touch"){
+      halo.userData.touchGlow = .18;
+      halo.userData.touchScale = .08;
+    }
+
+    e.preventDefault();
+  },
+  {passive:false}
+);
+
+
+/* Rotate with one pointer. Zoom with two pointers. */
+
+renderer.domElement.addEventListener(
+  "pointermove",
+  e => {
+
+    if(!interactionPointers.has(e.pointerId)) return;
+
+    const previous = interactionPointers.get(e.pointerId);
+
+    const dx = e.clientX - previous.x;
+    const dy = e.clientY - previous.y;
+
+    interactionPointers.set(e.pointerId, {
+      x: e.clientX,
+      y: e.clientY
+    });
+
+    if(interactionPointers.size === 1){
+
+      orbitState.theta -= dx * .006;
+      orbitState.phi -= dy * .006;
+
+      updateCameraFromOrbit();
+    }
+
+    else if(interactionPointers.size >= 2){
+
+      const currentDistance = getPointerDistance();
+
+      if(previousPinchDistance > 0 && currentDistance > 0){
+
+        orbitState.radius *=
+          previousPinchDistance / currentDistance;
+
+        updateCameraFromOrbit();
+      }
+
+      previousPinchDistance = currentDistance;
+    }
+
+    e.preventDefault();
+  },
+  {passive:false}
+);
+
+
+/* Finish pointer interaction. */
+
+function finishLaptopInteraction(e){
+
+  interactionPointers.delete(e.pointerId);
+
+  if(interactionPointers.size < 2){
+    previousPinchDistance = 0;
+  }
+
+  if(interactionPointers.size === 1){
+
+    const remaining = Array.from(
+      interactionPointers.values()
+    )[0];
+
+    remaining.x = remaining.x;
+    remaining.y = remaining.y;
+  }
+
+  if(e.pointerType === "touch"){
+    halo.userData.touchGlow = .035;
+  }
+}
+
+renderer.domElement.addEventListener(
+  "pointerup",
+  finishLaptopInteraction
+);
+
+renderer.domElement.addEventListener(
+  "pointercancel",
+  finishLaptopInteraction
+);
+
+
+/*
+  Mouse wheel zoom works only when the pointer is
+  directly over the laptop or blue base.
+*/
+
+renderer.domElement.addEventListener(
+  "wheel",
+  e => {
+
+    const hit = getInteractionHit(e);
+
+    if(!hit) return;
+
+    orbitState.radius *= Math.exp(e.deltaY * .001);
+
+    updateCameraFromOrbit();
+
+    e.preventDefault();
+  },
+  {passive:false}
+);
+
+
+
 /* ANIMATION */
 
 function animate(){
   requestAnimationFrame(animate);
 
-  controls.update();
+  // Custom hit-tested camera controls are updated by pointer events.
 
   const t=performance.now()*.001;
 
