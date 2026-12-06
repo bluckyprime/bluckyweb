@@ -1321,221 +1321,99 @@ html.bp-ready body {
 
 
 
+
+
+
 /* ==========================================================
-   BLUCKY PRIME — VIRTUAL LAPTOP EXPERIENCE V1
-   ========================================================== */
+BLUCKY PRIME — FLOATING 3D LAPTOP V2
+No card, no frame, no container background.
+========================================================== */
 
-.bp-virtual-hero {
+.hero {
+  overflow: visible;
+}
+
+.bp-floating-laptop {
   width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.bp-virtual-card {
-  width: 100%;
-  max-width: 600px;
-  min-height: 570px;
-  padding: 17px;
-  gap: 12px;
-  justify-content: flex-start;
-
-  background:
-    radial-gradient(
-      circle at 50% 42%,
-      rgba(40,130,230,.20),
-      transparent 62%
-    ),
-    linear-gradient(145deg,#17243b,#080f1d 80%);
-
-  border-color: rgba(80,160,255,.32);
-
-  box-shadow:
-    0 30px 100px rgba(0,75,190,.19),
-    inset 0 0 35px rgba(50,130,255,.05);
-}
-
-.bp-virtual-heading,
-.bp-virtual-brand,
-.bp-virtual-toolbar,
-.bp-virtual-actions,
-.bp-virtual-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.bp-virtual-brand {
-  justify-content: flex-start;
-  gap: 8px;
-  color: #e7f3ff;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 2px;
-}
-
-.bp-virtual-dot,
-.bp-virtual-live {
-  width: 7px;
-  height: 7px;
-  display: inline-block;
-  border-radius: 50%;
-  background: #49aaff;
-  box-shadow: 0 0 12px #49aaff;
-}
-
-.bp-virtual-label {
-  color: #83a6d0;
-  font-size: 8px;
-  letter-spacing: 1px;
-}
-
-.bp-virtual-title {
+  min-width: 0;
+  height: 560px;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-}
-
-.bp-virtual-title strong {
-  color: #f3f8ff;
-  font-family: 'Space Grotesk',sans-serif;
-  font-size: 21px;
-  letter-spacing: -.5px;
-}
-
-.bp-virtual-title strong span {
-  color: #48a8ff;
-}
-
-.bp-virtual-title small {
-  color: #8ea9c9;
-  font-size: 8px;
-  letter-spacing: 1.5px;
-}
-
-.bp-virtual-toolbar {
-  min-height: 39px;
-  padding: 6px 9px;
-  gap: 8px;
-  border: 1px solid rgba(90,160,255,.18);
-  border-radius: 9px;
-  background: rgba(0,0,0,.22);
-}
-
-.bp-virtual-status {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #d8eaff;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1px;
-}
-
-.bp-virtual-live {
-  background: #45d99a;
-  box-shadow: 0 0 9px rgba(69,217,154,.65);
-}
-
-.bp-virtual-actions {
-  gap: 7px;
-}
-
-.bp-virtual-open,
-.bp-virtual-fullscreen {
-  min-height: 29px;
-  padding: 5px 10px;
-  display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(80,160,255,.3);
-  border-radius: 7px;
-  background: #142d4b;
-  color: #eff7ff !important;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible;
 }
 
-.bp-virtual-open:hover,
-.bp-virtual-fullscreen:hover {
-  background: #20538a;
-}
-
-.bp-virtual-screen {
+.bp-laptop-stage {
   width: 100%;
-  height: 390px;
-  min-height: 300px;
-  overflow: hidden;
-  border: 1px solid rgba(90,160,255,.27);
-  border-radius: 11px;
-  background: #080d18;
+  height: 100%;
+  min-height: 480px;
+  position: relative;
+  background: transparent !important;
+  border: 0 !important;
+  overflow: visible;
 }
 
-.bp-virtual-screen iframe {
+.bp-laptop-stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
   display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: #080d18;
 }
 
-.bp-virtual-screen:fullscreen {
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  border: 0;
-  border-radius: 0;
-  background: #080d18;
-}
-
-.bp-virtual-footer {
-  color: #8ea9c9;
+.bp-laptop-caption {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  color: rgba(151,184,220,.56);
   font-size: 8px;
-  letter-spacing: 1px;
-  font-weight: 700;
+  letter-spacing: 1.5px;
+  pointer-events: none;
 }
 
-.bp-virtual-hint {
-  color: #8ea9c9;
-  font-size: 9px;
-  text-align: center;
-  line-height: 1.5;
-}
-
-@media(max-width:800px) {
-  .bp-virtual-card {
-    max-width: 600px;
-    min-height: 540px;
+@media(max-width:900px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding-top: 90px;
   }
 
-  .bp-virtual-screen {
-    height: 365px;
+  .bp-floating-laptop {
+    height: 490px;
+  }
+
+  .bp-laptop-stage {
+    min-height: 440px;
   }
 }
 
-@media(max-width:480px) {
-  .bp-virtual-card {
-    min-height: 510px;
-    padding: 13px;
-    border-radius: 17px;
+@media(max-width:600px) {
+  .bp-floating-laptop {
+    height: 390px;
+    margin-top: -5px;
   }
 
-  .bp-virtual-screen {
-    height: 350px;
-    min-height: 300px;
+  .bp-laptop-stage {
+    min-height: 370px;
   }
 
-  .bp-virtual-title strong {
-    font-size: 18px;
-  }
-
-  .bp-virtual-status {
-    font-size: 8px;
-  }
-
-  .bp-virtual-toolbar {
-    padding: 6px;
+  .bp-laptop-caption {
+    bottom: 0;
+    font-size: 7px;
+    gap: 10px;
+    letter-spacing: 1px;
   }
 }
 
