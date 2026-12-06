@@ -636,9 +636,26 @@ import {CSS3DRenderer,CSS3DObject} from
 const mount=document.getElementById("scene");
 const scene=new THREE.Scene();
 
-const camera=new THREE.PerspectiveCamera(
-  34,window.innerWidth/window.innerHeight,.1,100
+
+const BP_VIEWPORT_EXPANSION = 2.2;
+
+const BP_BASE_CAMERA_FOV = 34;
+
+const BP_EXPANDED_CAMERA_FOV =
+  2 * Math.atan(
+    BP_VIEWPORT_EXPANSION *
+    Math.tan(THREE.MathUtils.degToRad(
+      BP_BASE_CAMERA_FOV / 2
+    ))
+  ) * 180 / Math.PI;
+
+const camera = new THREE.PerspectiveCamera(
+  BP_EXPANDED_CAMERA_FOV,
+  window.innerWidth / window.innerHeight,
+  .1,
+  100
 );
+
 
 camera.position.set(7,5.2,9.5);
 
@@ -1266,7 +1283,7 @@ renderer.domElement.addEventListener("pointerdown",e=>{
 
   const name=hits[0].object.name;
 
-  if(name==="touchpad"){
+  if(name==="touchpad" || name==="touchpadInner"){
     padActive=true;
 
     lastPointerX=e.clientX;
@@ -1313,17 +1330,26 @@ renderer.domElement.addEventListener("pointercancel",()=>{
 });
 
 
-/* BLUCKY PRIME V4 — PRECISE LAPTOP/BASE INTERACTION */
+
+/* ==========================================================
+   BLUCKY PRIME V5 — SURFACE-ONLY LAPTOP INTERACTION
+   ========================================================== */
 
 /*
-  Interaction is allowed only when the pointer starts
-  on an actual laptop mesh or on the blue base.
+  Laptop model / blue base:
+      Rotate, pinch zoom and wheel zoom.
 
-  The transparent canvas around the model is not an
-  interaction target.
+  Outside the actual model:
+      Forward touch scrolling to the parent website.
+
+  Double tap on laptop:
+      Restore original camera position and zoom.
 */
 
+renderer.domElement.style.touchAction = "none";
+
 const interactionPointers = new Map();
+const backgroundPointers = new Map();
 
 const orbitState = new THREE.Spherical();
 
@@ -1333,13 +1359,42 @@ orbitState.setFromVector3(
 
 camera.lookAt(controls.target);
 
+const initialOrbitState = orbitState.clone();
+
 let previousPinchDistance = 0;
+let lastLaptopTap = null;
 
 const interactionRay = new THREE.Raycaster();
 const interactionPointer = new THREE.Vector2();
 
 
-function getInteractionHit(event){
+/* Parent website scrolling */
+
+function scrollParentBy(dx, dy) {
+
+  try {
+
+    if (window.parent && window.parent !== window) {
+      window.parent.scrollBy(dx, dy);
+    } else {
+      window.scrollBy(dx, dy);
+    }
+
+  } catch (error) {
+
+    window.parent.postMessage({
+      type: "bp-laptop-parent-scroll",
+      dx: dx,
+      dy: dy
+    }, "*");
+
+  }
+}
+
+
+/* Actual laptop / blue base hit detection */
+
+function getInteractionHit(event) {
 
   const rect = renderer.domElement.getBoundingClientRect();
 
@@ -1359,16 +1414,17 @@ function getInteractionHit(event){
     true
   );
 
-  if(!hits.length) return null;
+  if (!hits.length) return null;
 
   const object = hits[0].object;
 
-  // Keep the virtual laptop touchpad functions working.
-  if([
+  // Touchpad and its buttons retain their own functions.
+  if ([
     "touchpad",
+    "touchpadInner",
     "leftButton",
     "rightButton"
-  ].includes(object.name)){
+  ].includes(object.name)) {
     return null;
   }
 
@@ -1376,8 +1432,11 @@ function getInteractionHit(event){
 }
 
 
-function updateCameraFromOrbit(){
+/* Camera update */
 
+function updateCameraFromOrbit() {
+
+  // Original zoom limits are preserved.
   orbitState.radius = THREE.MathUtils.clamp(
     orbitState.radius,
     5.2,
@@ -1398,13 +1457,30 @@ function updateCameraFromOrbit(){
 }
 
 
-function getPointerDistance(){
+/* Reset to the exact initial camera state */
+
+function resetLaptopCamera() {
+
+  orbitState.copy(initialOrbitState);
+
+  previousPinchDistance = 0;
+
+  updateCameraFromOrbit();
+
+  halo.userData.touchGlow = .16;
+  halo.userData.touchScale = .06;
+}
+
+
+/* Pinch distance */
+
+function getPointerDistance() {
 
   const points = Array.from(
     interactionPointers.values()
   );
 
-  if(points.length < 2) return 0;
+  if (points.length < 2) return 0;
 
   const dx = points[0].x - points[1].x;
   const dy = points[0].y - points[1].y;
@@ -1413,71 +1489,129 @@ function getPointerDistance(){
 }
 
 
-/* Start interaction only on the laptop or blue base. */
+/* Pointer down */
 
 renderer.domElement.addEventListener(
   "pointerdown",
+
   e => {
 
     const hit = getInteractionHit(e);
 
-    if(!hit) return;
+    if (hit) {
 
-    interactionPointers.set(e.pointerId, {
-      x: e.clientX,
-      y: e.clientY
+      interactionPointers.set(e.pointerId, {
+        x: e.clientX,
+        y: e.clientY,
+        startX: e.clientX,
+        startY: e.clientY,
+        moved: false
+      });
+
+      try {
+        renderer.domElement.setPointerCapture(e.pointerId);
+      } catch (error) {}
+
+      if (interactionPointers.size === 2) {
+        previousPinchDistance = getPointerDistance();
+      }
+
+      if (e.pointerType === "touch") {
+        halo.userData.touchGlow = .18;
+        halo.userData.touchScale = .08;
+      }
+
+      e.preventDefault();
+
+      return;
+    }
+
+    // Keep the original virtual touchpad and buttons working.
+    const uiHits = getHit(e);
+
+    if (uiHits.length || padActive) {
+      return;
+    }
+
+    // Blank transparent area = website scrolling.
+    backgroundPointers.set(e.pointerId, {
+      lastY: e.clientY
     });
 
     try {
       renderer.domElement.setPointerCapture(e.pointerId);
-    } catch(err) {}
-
-    if(interactionPointers.size === 2){
-      previousPinchDistance = getPointerDistance();
-    }
-
-    if(e.pointerType === "touch"){
-      halo.userData.touchGlow = .18;
-      halo.userData.touchScale = .08;
-    }
+    } catch (error) {}
 
     e.preventDefault();
+
   },
-  {passive:false}
+
+  { passive: false }
 );
 
 
-/* Rotate with one pointer. Zoom with two pointers. */
+/* Pointer movement */
 
 renderer.domElement.addEventListener(
   "pointermove",
+
   e => {
 
-    if(!interactionPointers.has(e.pointerId)) return;
+    // Forward background dragging to the parent website.
+    if (backgroundPointers.has(e.pointerId)) {
+
+      const state = backgroundPointers.get(e.pointerId);
+
+      const deltaY = state.lastY - e.clientY;
+
+      state.lastY = e.clientY;
+
+      scrollParentBy(0, deltaY);
+
+      e.preventDefault();
+
+      return;
+    }
+
+    if (!interactionPointers.has(e.pointerId)) return;
 
     const previous = interactionPointers.get(e.pointerId);
 
     const dx = e.clientX - previous.x;
     const dy = e.clientY - previous.y;
 
+    const movedDistance = Math.hypot(
+      e.clientX - previous.startX,
+      e.clientY - previous.startY
+    );
+
     interactionPointers.set(e.pointerId, {
       x: e.clientX,
-      y: e.clientY
+      y: e.clientY,
+      startX: previous.startX,
+      startY: previous.startY,
+      moved: previous.moved || movedDistance > 9
     });
 
-    if(interactionPointers.size === 1){
+    // One finger = rotation.
+    if (interactionPointers.size === 1) {
 
       orbitState.theta -= dx * .006;
       orbitState.phi -= dy * .006;
 
       updateCameraFromOrbit();
+
     }
 
-    else if(interactionPointers.size >= 2){
+    // Two fingers = pinch zoom.
+    else if (interactionPointers.size >= 2) {
 
       const currentDistance = getPointerDistance();
 
-      if(previousPinchDistance > 0 && currentDistance > 0){
+      if (
+        previousPinchDistance > 0 &&
+        currentDistance > 0
+      ) {
 
         orbitState.radius *=
           previousPinchDistance / currentDistance;
@@ -1489,35 +1623,70 @@ renderer.domElement.addEventListener(
     }
 
     e.preventDefault();
+
   },
-  {passive:false}
+
+  { passive: false }
 );
 
 
-/* Finish pointer interaction. */
+/* Finish interactions */
 
-function finishLaptopInteraction(e){
+function finishLaptopInteraction(e) {
+
+  const state = interactionPointers.get(e.pointerId);
+
+  // Only a stationary single-finger tap counts.
+  if (
+    state &&
+    interactionPointers.size === 1 &&
+    !state.moved
+  ) {
+
+    const now = performance.now();
+
+    const isDoubleTap =
+      lastLaptopTap &&
+      now - lastLaptopTap.time < 420 &&
+      Math.hypot(
+        e.clientX - lastLaptopTap.x,
+        e.clientY - lastLaptopTap.y
+      ) < 45;
+
+    if (isDoubleTap) {
+
+      resetLaptopCamera();
+
+      lastLaptopTap = null;
+
+    } else {
+
+      lastLaptopTap = {
+        time: now,
+        x: e.clientX,
+        y: e.clientY
+      };
+
+    }
+  }
 
   interactionPointers.delete(e.pointerId);
 
-  if(interactionPointers.size < 2){
+  if (interactionPointers.size < 2) {
     previousPinchDistance = 0;
   }
 
-  if(interactionPointers.size === 1){
-
-    const remaining = Array.from(
-      interactionPointers.values()
-    )[0];
-
-    remaining.x = remaining.x;
-    remaining.y = remaining.y;
-  }
-
-  if(e.pointerType === "touch"){
+  if (e.pointerType === "touch") {
     halo.userData.touchGlow = .035;
   }
 }
+
+
+function finishBackgroundInteraction(e) {
+
+  backgroundPointers.delete(e.pointerId);
+}
+
 
 renderer.domElement.addEventListener(
   "pointerup",
@@ -1529,28 +1698,50 @@ renderer.domElement.addEventListener(
   finishLaptopInteraction
 );
 
+renderer.domElement.addEventListener(
+  "pointerup",
+  finishBackgroundInteraction
+);
 
-/*
-  Mouse wheel zoom works only when the pointer is
-  directly over the laptop or blue base.
-*/
+renderer.domElement.addEventListener(
+  "pointercancel",
+  finishBackgroundInteraction
+);
+
+
+/* Mouse wheel */
 
 renderer.domElement.addEventListener(
   "wheel",
+
   e => {
 
     const hit = getInteractionHit(e);
 
-    if(!hit) return;
+    if (hit) {
 
-    orbitState.radius *= Math.exp(e.deltaY * .001);
+      orbitState.radius *= Math.exp(e.deltaY * .001);
 
-    updateCameraFromOrbit();
+      updateCameraFromOrbit();
+
+    } else {
+
+      // Wheel outside laptop scrolls the actual website.
+      scrollParentBy(0, e.deltaY);
+
+    }
 
     e.preventDefault();
+
   },
-  {passive:false}
+
+  { passive: false }
 );
+
+
+/* ==========================================================
+   END V5 INTERACTION SYSTEM
+   ========================================================== */
 
 
 
