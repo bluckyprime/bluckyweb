@@ -638,12 +638,59 @@ const scene=new THREE.Scene();
 
 
 
+/*
+  BLUCKY PRIME V7 — CENTERED VIEWPORT COMPENSATION
+
+  The iframe is visually scaled by 2.2 around its exact centre.
+  This wider FOV compensates for that scale, preserving the
+  original apparent laptop size and camera framing.
+*/
+
+const BP_VIEWPORT_SCALE = 2.2;
+const BP_BASE_CAMERA_FOV = 34;
+
+const BP_NORMAL_CAMERA_FOV =
+  2 * Math.atan(
+    BP_VIEWPORT_SCALE *
+    Math.tan(
+      THREE.MathUtils.degToRad(
+        BP_BASE_CAMERA_FOV / 2
+      )
+    )
+  ) * 180 / Math.PI;
+
 const camera = new THREE.PerspectiveCamera(
-  34,
+  BP_NORMAL_CAMERA_FOV,
   window.innerWidth / window.innerHeight,
   .1,
   100
 );
+
+/*
+  The parent website switches the camera back to the original
+  FOV when fullscreen is activated.
+*/
+
+window.addEventListener("message", function(event) {
+
+  if (event.source !== window.parent) return;
+
+  const data = event.data;
+
+  if (
+    !data ||
+    data.type !== "bp-laptop-view-mode"
+  ) {
+    return;
+  }
+
+  camera.fov = data.expanded
+    ? BP_BASE_CAMERA_FOV
+    : BP_NORMAL_CAMERA_FOV;
+
+  camera.updateProjectionMatrix();
+
+});
 
 
 
