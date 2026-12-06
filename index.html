@@ -145,22 +145,83 @@
   
 
 
+
 <div class="hero-visual bp-floating-laptop">
+
   <div class="bp-laptop-stage">
+
     <iframe
       src="/bluckyweb/virtual-laptop/"
-      title="BLUCKY PRIME floating interactive laptop"
+      title="BLUCKY PRIME interactive 3D laptop"
       loading="eager"
       allow="fullscreen"
       allowfullscreen>
     </iframe>
+
   </div>
+
+  <button
+    class="bp-laptop-expand"
+    id="bpLaptopExpand"
+    aria-label="Expand laptop"
+    title="Expand laptop">
+
+    <svg viewBox="0 0 24 24"
+         width="21"
+         height="21"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.8"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+
+      <path d="M8 3H5a2 2 0 0 0-2 2v3"/>
+      <path d="M16 3h3a2 2 0 0 1 2 2v3"/>
+      <path d="M21 16v3a2 2 0 0 1-2 2h-3"/>
+      <path d="M3 16v3a2 2 0 0 0 2 2h3"/>
+
+    </svg>
+
+  </button>
 
   <div class="bp-laptop-caption">
     <span>INTERACTIVE 3D EXPERIENCE</span>
-    <span>DRAG TO ROTATE · PINCH TO ZOOM</span>
+    <span>TOUCH TO ROTATE · PINCH TO ZOOM</span>
   </div>
+
 </div>
+
+<script>
+(function(){
+
+  const laptop = document.querySelector(".bp-floating-laptop");
+  const button = document.getElementById("bpLaptopExpand");
+
+  if(!laptop || !button) return;
+
+  button.addEventListener("click",function(){
+
+    const expanded = laptop.classList.toggle("bp-expanded");
+
+    button.setAttribute(
+      "aria-label",
+      expanded ? "Restore laptop size" : "Expand laptop"
+    );
+
+    button.setAttribute(
+      "title",
+      expanded ? "Restore size" : "Expand laptop"
+    );
+
+    button.innerHTML = expanded
+      ? '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v5H3"/><path d="M16 3v5h5"/><path d="M3 16h5v5"/><path d="M21 16h-5v5"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M21 16v3a2 2 0 0 1-2 2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+
+  });
+
+})();
+</script>
+
 
 
 </section>
