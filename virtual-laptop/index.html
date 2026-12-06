@@ -639,15 +639,17 @@ const scene=new THREE.Scene();
 
 
 /*
-  BLUCKY PRIME V7 — CENTERED VIEWPORT COMPENSATION
+  BLUCKY PRIME V8 — CONTROLLED FULLSCREEN SIZE
 
-  The iframe is visually scaled by 2.2 around its exact centre.
-  This wider FOV compensates for that scale, preserving the
-  original apparent laptop size and camera framing.
+  Normal mode preserves the original apparent laptop size.
+  Expanded mode targets approximately 1.2x that size.
 */
 
 const BP_VIEWPORT_SCALE = 2.2;
 const BP_BASE_CAMERA_FOV = 34;
+const BP_FULLSCREEN_SIZE = 1.2;
+
+const BP_INITIAL_VIEWPORT_HEIGHT = window.innerHeight;
 
 const BP_NORMAL_CAMERA_FOV =
   2 * Math.atan(
@@ -666,10 +668,36 @@ const camera = new THREE.PerspectiveCamera(
   100
 );
 
-/*
-  The parent website switches the camera back to the original
-  FOV when fullscreen is activated.
-*/
+let BP_IS_EXPANDED = false;
+
+function BP_updateCameraView() {
+
+  if (BP_IS_EXPANDED) {
+
+    const heightRatio =
+      window.innerHeight /
+      (BP_INITIAL_VIEWPORT_HEIGHT * BP_FULLSCREEN_SIZE);
+
+    camera.fov =
+      2 * Math.atan(
+        heightRatio *
+        Math.tan(
+          THREE.MathUtils.degToRad(
+            BP_BASE_CAMERA_FOV / 2
+          )
+        )
+      ) * 180 / Math.PI;
+
+  } else {
+
+    camera.fov = BP_NORMAL_CAMERA_FOV;
+
+  }
+
+  camera.updateProjectionMatrix();
+}
+
+/* Receive fullscreen state from the parent website. */
 
 window.addEventListener("message", function(event) {
 
@@ -677,18 +705,22 @@ window.addEventListener("message", function(event) {
 
   const data = event.data;
 
-  if (
-    !data ||
-    data.type !== "bp-laptop-view-mode"
-  ) {
+  if (!data || data.type !== "bp-laptop-view-mode") {
     return;
   }
 
-  camera.fov = data.expanded
-    ? BP_BASE_CAMERA_FOV
-    : BP_NORMAL_CAMERA_FOV;
+  BP_IS_EXPANDED = !!data.expanded;
+  BP_updateCameraView();
 
-  camera.updateProjectionMatrix();
+});
+
+/* Recalculate after viewport changes or device rotation. */
+
+window.addEventListener("resize", function() {
+
+  if (BP_IS_EXPANDED) {
+    BP_updateCameraView();
+  }
 
 });
 
@@ -1401,6 +1433,13 @@ const initialOrbitState = orbitState.clone();
 let previousPinchDistance = 0;
 let lastLaptopTap = null;
 
+/* Floating animation pauses for 10 seconds after touch. */
+
+const BP_FLOAT_BASE_Y = laptop.position.y;
+
+let BP_FLOAT_PAUSE_UNTIL = 0;
+let BP_FLOAT_PAUSE_Y = laptop.position.y;
+
 const interactionRay = new THREE.Raycaster();
 const interactionPointer = new THREE.Vector2();
 
@@ -1537,6 +1576,16 @@ renderer.domElement.addEventListener(
 
     if (hit) {
 
+      // A real touch on the laptop pauses floating for 10 seconds.
+      if (e.pointerType === "touch") {
+
+        BP_FLOAT_PAUSE_Y = laptop.position.y;
+
+        BP_FLOAT_PAUSE_UNTIL =
+          performance.now() + 10000;
+
+      }
+
       interactionPointers.set(e.pointerId, {
         x: e.clientX,
         y: e.clientY,
@@ -1603,7 +1652,8 @@ renderer.domElement.addEventListener(
 
       state.lastY = e.clientY;
 
-      scrollParentBy(0, deltaY);
+      // Slightly increase touch-drag scrolling sensitivity.
+      scrollParentBy(0, deltaY * 1.25);
 
       e.preventDefault();
 
@@ -1789,10 +1839,23 @@ function animate(){
 
   // Custom hit-tested camera controls are updated by pointer events.
 
-  const t=performance.now()*.001;
+  const now = performance.now();
+  const t = now * .001;
 
-  laptop.position.y=Math.sin(t*.8)*.075;
-  laptop.rotation.y=Math.sin(t*.22)*.035;
+  // Slightly stronger floating movement.
+  // Freeze at the touched position for 10 seconds.
+  if (now < BP_FLOAT_PAUSE_UNTIL) {
+
+    laptop.position.y = BP_FLOAT_PAUSE_Y;
+
+  } else {
+
+    laptop.position.y =
+      BP_FLOAT_BASE_Y + Math.sin(t*.8)*.105;
+
+  }
+
+  laptop.rotation.y = Math.sin(t*.22)*.035;
 
   halo.material.opacity =
   (halo.userData.touchGlow || 0) +
