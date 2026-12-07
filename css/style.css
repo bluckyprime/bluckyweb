@@ -2375,3 +2375,31 @@ body {
    END V8 BACKGROUND
    ============================================================ */
 
+
+/* BLUCKY EXPAND BUTTON POSITION FIX V1 */
+
+/* Move expand button slightly to the right. */
+.bp-laptop-expand {
+    right: 2px !important;
+}
+
+/* Keep the same adjustment on mobile. */
+@media (max-width: 600px) {
+    .bp-laptop-expand {
+        right: -3px !important;
+    }
+}
+
+/* Fullscreen button: also move slightly right. */
+.bp-expanded .bp-laptop-expand {
+    right: 12px !important;
+}
+
+@media (max-width: 600px) {
+    .bp-expanded .bp-laptop-expand {
+        right: 6px !important;
+    }
+}
+
+/* END BLUCKY EXPAND BUTTON POSITION FIX V1 */
+
