@@ -2403,3 +2403,36 @@ body {
 
 /* END BLUCKY EXPAND BUTTON POSITION FIX V1 */
 
+
+
+/* ==========================================
+   BLUCKY EXPAND BUTTON POSITION FIX V2
+   Move 20px LEFT from previous V1 position
+   ========================================== */
+
+/* Desktop - normal view */
+.bp-laptop-expand {
+    right: 22px !important;
+}
+
+/* Mobile - normal view */
+@media (max-width: 600px) {
+    .bp-laptop-expand {
+        right: 17px !important;
+    }
+}
+
+/* Desktop - expanded view */
+.bp-expanded .bp-laptop-expand {
+    right: 32px !important;
+}
+
+/* Mobile - expanded view */
+@media (max-width: 600px) {
+    .bp-expanded .bp-laptop-expand {
+        right: 26px !important;
+    }
+}
+
+/* END BLUCKY EXPAND BUTTON POSITION FIX V2 */
+
