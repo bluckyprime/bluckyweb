@@ -940,73 +940,219 @@ cylinder(laptop,.095,.095,1.8,darkMetal,-1.55,.18,-1.72,Math.PI/2);
 cylinder(laptop,.095,.095,1.8,darkMetal,1.55,.18,-1.72,Math.PI/2);
 
 
-/* KEYBOARD DECK */
 
-box(laptop,4.9,.025,1.75,black,0,.145,-.55);
+/* BP_FULL_SURFACE_KEYBOARD_V3 — FULL KEYBOARD DECK */
 
-const keys=new THREE.Group();
-laptop.add(keys);
+/*
+  Full-width keyboard surface.
+  No separate touchpad.
+  No separate mouse buttons.
+*/
 
-const keyGeo=new THREE.BoxGeometry(.275,.045,.245);
+const BP_keyboardSurface = box(
+  laptop,
+  5.48,
+  .025,
+  3.25,
+  new THREE.MeshStandardMaterial({
+    color:0x111a27,
+    metalness:.66,
+    roughness:.34
+  }),
+  0,
+  .145,
+  0
+);
 
-for(let row=0;row<5;row++){
-  for(let col=0;col<15;col++){
-    const k=new THREE.Mesh(keyGeo,keyMaterial);
+BP_keyboardSurface.name = "bpKeyboardSurface";
 
-    k.position.set(
-      -2.02+col*.29,
-      .185,
-      -1.22+row*.31
-    );
+const BP_keyboardGroup = new THREE.Group();
+laptop.add(BP_keyboardGroup);
 
-    k.castShadow=true;
-    keys.add(k);
-  }
+const BP_keyboardMeshes = [];
+
+const BP_KEY_UNIT = .29;
+const BP_KEY_GAP = .045;
+const BP_KEY_DEPTH = .39;
+const BP_ROW_STEP = .56;
+
+/* Create a small premium keycap texture. */
+
+function BP_makeKeyMaterial(label) {
+
+  const canvas = document.createElement("canvas");
+
+  canvas.width = 128;
+  canvas.height = 128;
+
+  const c = canvas.getContext("2d");
+
+  c.fillStyle = "#202d3c";
+  c.fillRect(0, 0, 128, 128);
+
+  c.fillStyle = "#2b3c50";
+  c.fillRect(4, 4, 120, 120);
+
+  c.strokeStyle = "#607b98";
+  c.lineWidth = 2;
+  c.strokeRect(4, 4, 120, 120);
+
+  c.fillStyle = "#e6f1ff";
+
+  c.font = label.length > 4
+    ? "bold 17px Arial"
+    : "bold 27px Arial";
+
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+
+  c.fillText(label, 64, 64);
+
+  const texture = new THREE.CanvasTexture(canvas);
+
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  return new THREE.MeshStandardMaterial({
+    map: texture,
+    color: 0xffffff,
+    metalness: .28,
+    roughness: .4
+  });
 }
 
+/*
+  Each row is automatically centered.
+  Widths are adjusted for special keys.
+*/
 
-/* SPACEBAR */
+const BP_keyboardRows = [
 
-box(laptop,1.45,.045,.20,keyMaterial,0,.185,.42);
+  [
+    ["ESC","Escape",.9],
+    ["1","1"],["2","2"],["3","3"],["4","4"],
+    ["5","5"],["6","6"],["7","7"],["8","8"],
+    ["9","9"],["0","0"],["-","-"],["=","="],
+    ["BACK","Backspace",1.5]
+  ],
 
+  [
+    ["TAB","Tab",1.3],
+    ["Q","q"],["W","w"],["E","e"],["R","r"],
+    ["T","t"],["Y","y"],["U","u"],["I","i"],
+    ["O","o"],["P","p"],["[","["],["]","]"],
+    ["\\","\\",1.2]
+  ],
 
-/* TOUCHPAD AND SEPARATE BUTTONS */
+  [
+    ["CAPS","CapsLock",1.5],
+    ["A","a"],["S","s"],["D","d"],["F","f"],
+    ["G","g"],["H","h"],["J","j"],["K","k"],
+    ["L","l"],[";",";"],["'","'"],
+    ["ENTER","Enter",1.5]
+  ],
 
-const touchpad=box(
-  laptop,1.45,.025,.82,
-  new THREE.MeshStandardMaterial({
-    color:0x536170,
-    metalness:.7,
-    roughness:.27
-  }),
-  0,.16,1.12
-);
+  [
+    ["SHIFT","Shift",1.8],
+    ["Z","z"],["X","x"],["C","c"],["V","v"],
+    ["B","b"],["N","n"],["M","m"],
+    [",",","],[".","."],["/","/"],
+    ["SHIFT","Shift",1.8]
+  ],
 
-touchpad.name="touchpad";
+  [
+    ["CTRL","Control",1.15],
+    ["FN","Fn",.85],
+    ["WIN","Meta",.85],
+    ["ALT","Alt",.85],
+    ["SPACE"," ",5.2],
+    ["ALT","Alt",.85],
+    ["←","ArrowLeft",.85],
+    ["↑","ArrowUp",.85],
+    ["↓","ArrowDown",.85],
+    ["→","ArrowRight",.85]
+  ]
 
-const touchpadInner=box(
-  laptop,1.34,.012,.70,
-  new THREE.MeshStandardMaterial({
-    color:0x293644,
-    metalness:.45,
-    roughness:.35
-  }),
-  0,.18,1.12
-);
+];
 
-touchpadInner.name="touchpad";
+function BP_createKey(label, value, width, x, z) {
 
-const leftButton=box(
-  laptop,.70,.045,.13,aluminum,-.37,.17,1.64
-);
+  const keyWidth = BP_KEY_UNIT * width;
 
-leftButton.name="leftButton";
+  const geometry = new THREE.BoxGeometry(
+    keyWidth,
+    .055,
+    BP_KEY_DEPTH
+  );
 
-const rightButton=box(
-  laptop,.70,.045,.13,aluminum,.37,.17,1.64
-);
+  const material = BP_makeKeyMaterial(label);
 
-rightButton.name="rightButton";
+  const key = new THREE.Mesh(
+    geometry,
+    material
+  );
+
+  key.position.set(
+    x,
+    .205,
+    z
+  );
+
+  key.castShadow = true;
+  key.receiveShadow = true;
+
+  key.name = "bpKeyboardKey";
+
+  key.userData.bpLabel = label;
+  key.userData.bpValue = value;
+  key.userData.bpOriginalY = .205;
+
+  BP_keyboardGroup.add(key);
+  BP_keyboardMeshes.push(key);
+
+  return key;
+}
+
+/* Build all five rows. */
+
+BP_keyboardRows.forEach((row, rowIndex) => {
+
+  const totalUnits = row.reduce(
+    (sum, item) => sum + (item[2] || 1),
+    0
+  );
+
+  const totalGaps = (row.length - 1) * BP_KEY_GAP;
+
+  const rowWidth =
+    totalUnits * BP_KEY_UNIT + totalGaps;
+
+  let x = -rowWidth / 2;
+
+  const z = -1.18 + rowIndex * BP_ROW_STEP;
+
+  row.forEach(item => {
+
+    const label = item[0];
+    const value = item[1];
+    const width = item[2] || 1;
+
+    const keyWidth = width * BP_KEY_UNIT;
+
+    BP_createKey(
+      label,
+      value,
+      width,
+      x + keyWidth / 2,
+      z
+    );
+
+    x += keyWidth + BP_KEY_GAP;
+
+  });
+
+});
+
+/* END BP_FULL_SURFACE_KEYBOARD_V3 */
 
 
 /* BOTTOM RUBBER FEET */
@@ -1313,131 +1459,446 @@ document.getElementById("terminalinput").addEventListener(
 );
 
 
-/* TOUCHPAD CURSOR */
 
-const raycaster=new THREE.Raycaster();
-const pointer=new THREE.Vector2();
+/* BP_FULL_SURFACE_KEYBOARD_V3 — SMART KEYBOARD INTERACTION */
 
-const cursor=document.getElementById("cursor");
+/*
+  Tap a key:
+      Press the key.
 
-const screenRect=()=>screenElement.getBoundingClientRect();
+  Glide across the keyboard:
+      Move the virtual cursor.
 
-let cursorX=480;
-let cursorY=300;
+  Tap an empty part of the deck:
+      Click at the current cursor position.
+*/
 
-let padActive=false;
-let lastPointerX=0;
-let lastPointerY=0;
+const BP_keyboardRaycaster = new THREE.Raycaster();
+const BP_keyboardPointer = new THREE.Vector2();
 
+const cursor = document.getElementById("cursor");
 
-function showCursor(){
-  cursor.style.display="block";
-  cursor.style.left=cursorX+"px";
-  cursor.style.top=cursorY+"px";
+const screenRect = () => screenElement.getBoundingClientRect();
+
+let cursorX = 480;
+let cursorY = 300;
+
+let BP_capsLock = false;
+let BP_shift = false;
+
+function showCursor() {
+
+  cursor.style.display = "block";
+
+  cursor.style.left = cursorX + "px";
+  cursor.style.top = cursorY + "px";
+
 }
 
+function moveVirtualCursor(dx, dy) {
 
-function moveVirtualCursor(dx,dy){
-  cursorX=Math.max(2,Math.min(940,cursorX+dx*1.8));
-  cursorY=Math.max(2,Math.min(580,cursorY+dy*1.8));
+  cursorX = Math.max(
+    2,
+    Math.min(940, cursorX + dx * 1.8)
+  );
+
+  cursorY = Math.max(
+    2,
+    Math.min(580, cursorY + dy * 1.8)
+  );
 
   showCursor();
+
 }
 
+function screenClick(button) {
 
-function screenClick(button){
-  const rect=screenRect();
+  const rect = screenRect();
 
-  const x=rect.left+(cursorX/960)*rect.width;
-  const y=rect.top+(cursorY/600)*rect.height;
+  const x =
+    rect.left + (cursorX / 960) * rect.width;
 
-  const target=document.elementFromPoint(x,y);
+  const y =
+    rect.top + (cursorY / 600) * rect.height;
 
-  if(!target)return;
+  const target = document.elementFromPoint(x, y);
 
-  const type=button===2?"contextmenu":"click";
+  if (!target) return;
 
-  target.dispatchEvent(new MouseEvent(type,{
-    bubbles:true,
-    cancelable:true,
-    view:window,
-    clientX:x,
-    clientY:y,
-    button:button
-  }));
+  const type =
+    button === 2 ? "contextmenu" : "click";
+
+  target.dispatchEvent(
+    new MouseEvent(type, {
+      bubbles:true,
+      cancelable:true,
+      view:window,
+      clientX:x,
+      clientY:y,
+      button:button
+    })
+  );
+
 }
 
+/* Keyboard-only raycast. */
 
-function getHit(event){
-  const rect=renderer.domElement.getBoundingClientRect();
+function BP_getKeyboardHit(event) {
 
-  pointer.x=((event.clientX-rect.left)/rect.width)*2-1;
-  pointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+  const rect =
+    renderer.domElement.getBoundingClientRect();
 
-  raycaster.setFromCamera(pointer,camera);
+  BP_keyboardPointer.x =
+    ((event.clientX - rect.left) / rect.width) * 2 - 1;
 
-  return raycaster.intersectObjects(
-    [touchpad,touchpadInner,leftButton,rightButton],
+  BP_keyboardPointer.y =
+    -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+  BP_keyboardRaycaster.setFromCamera(
+    BP_keyboardPointer,
+    camera
+  );
+
+  return BP_keyboardRaycaster.intersectObjects(
+    [
+      BP_keyboardSurface,
+      ...BP_keyboardMeshes
+    ],
     false
   );
+
 }
 
+/* Send characters to a focused input or textarea. */
 
-/* Pointer down */
+function BP_typeKeyboardValue(value) {
 
-renderer.domElement.addEventListener("pointerdown",e=>{
-  const hits=getHit(e);
+  const target = document.activeElement;
 
-  if(!hits.length)return;
+  if (
+    !target ||
+    !(
+      target instanceof HTMLInputElement ||
+      target instanceof HTMLTextAreaElement
+    )
+  ) {
+    return;
+  }
 
-  const name=hits[0].object.name;
+  if (value === "CapsLock") {
+    BP_capsLock = !BP_capsLock;
+    return;
+  }
 
-  if(name==="touchpad" || name==="touchpadInner"){
-    padActive=true;
+  if (value === "Shift") {
+    BP_shift = !BP_shift;
+    return;
+  }
 
-    lastPointerX=e.clientX;
-    lastPointerY=e.clientY;
+  if (
+    value === "Control" ||
+    value === "Alt" ||
+    value === "Meta" ||
+    value === "Fn" ||
+    value === "Escape" ||
+    value === "Tab"
+  ) {
+    return;
+  }
 
-    renderer.domElement.setPointerCapture(e.pointerId);
+  let start =
+    target.selectionStart ?? target.value.length;
+
+  let end =
+    target.selectionEnd ?? target.value.length;
+
+  if (value === "Backspace") {
+
+    if (start === end && start > 0) {
+
+      target.value =
+        target.value.slice(0, start - 1) +
+        target.value.slice(end);
+
+      start--;
+
+    } else {
+
+      target.value =
+        target.value.slice(0, start) +
+        target.value.slice(end);
+
+    }
+
+    target.setSelectionRange(start, start);
+
+  }
+
+  else if (value === "Enter") {
+
+    if (target instanceof HTMLTextAreaElement) {
+
+      target.value =
+        target.value.slice(0, start) +
+        "\n" +
+        target.value.slice(end);
+
+      target.setSelectionRange(
+        start + 1,
+        start + 1
+      );
+
+    } else {
+
+      target.dispatchEvent(
+        new KeyboardEvent("keydown", {
+          key:"Enter",
+          bubbles:true,
+          cancelable:true
+        })
+      );
+
+      target.dispatchEvent(
+        new KeyboardEvent("keyup", {
+          key:"Enter",
+          bubbles:true
+        })
+      );
+
+    }
+
+  }
+
+  else if (value.length === 1) {
+
+    let character = value;
+
+    if (/^[a-z]$/i.test(character)) {
+
+      if (BP_capsLock !== BP_shift) {
+        character = character.toUpperCase();
+      } else {
+        character = character.toLowerCase();
+      }
+
+    }
+
+    target.value =
+      target.value.slice(0, start) +
+      character +
+      target.value.slice(end);
+
+    const nextPosition =
+      start + character.length;
+
+    target.setSelectionRange(
+      nextPosition,
+      nextPosition
+    );
+
+    BP_shift = false;
+
+  }
+
+  else if (
+    value.startsWith("Arrow")
+  ) {
+
+    target.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key:value,
+        bubbles:true,
+        cancelable:true
+      })
+    );
+
+    target.dispatchEvent(
+      new KeyboardEvent("keyup", {
+        key:value,
+        bubbles:true
+      })
+    );
+
+  }
+
+  target.dispatchEvent(
+    new Event("input", {
+      bubbles:true
+    })
+  );
+
+  target.dispatchEvent(
+    new Event("change", {
+      bubbles:true
+    })
+  );
+
+}
+
+/* Key press animation. */
+
+function BP_pressKey(key) {
+
+  if (!key) return;
+
+  const originalY =
+    key.userData.bpOriginalY;
+
+  key.position.y = originalY - .025;
+
+  key.material.emissive =
+    new THREE.Color(0x123b65);
+
+  key.material.emissiveIntensity = .55;
+
+  BP_typeKeyboardValue(
+    key.userData.bpValue
+  );
+
+  setTimeout(() => {
+
+    key.position.y = originalY;
+
+    key.material.emissive =
+      new THREE.Color(0x000000);
+
+    key.material.emissiveIntensity = 0;
+
+  }, 130);
+
+}
+
+/* Keep keyboard pointers separate from laptop rotation. */
+
+const BP_keyboardPointers = new Map();
+
+renderer.domElement.addEventListener(
+  "pointerdown",
+  e => {
+
+    const hits = BP_getKeyboardHit(e);
+
+    if (!hits.length) return;
+
+    const object = hits[0].object;
+
+    const isKey =
+      object.name === "bpKeyboardKey";
+
+    BP_keyboardPointers.set(
+      e.pointerId,
+      {
+        startX:e.clientX,
+        startY:e.clientY,
+        lastX:e.clientX,
+        lastY:e.clientY,
+        moved:false,
+        key:isKey ? object : null
+      }
+    );
+
+    try {
+      renderer.domElement.setPointerCapture(
+        e.pointerId
+      );
+    } catch (error) {}
 
     showCursor();
 
     e.preventDefault();
-  }
-  else if(name==="leftButton"){
-    screenClick(0);
+    e.stopImmediatePropagation();
+
+  },
+  { passive:false }
+);
+
+/* One-finger glide = cursor movement. */
+
+renderer.domElement.addEventListener(
+  "pointermove",
+  e => {
+
+    if (!BP_keyboardPointers.has(e.pointerId)) {
+      return;
+    }
+
+    const state =
+      BP_keyboardPointers.get(e.pointerId);
+
+    const dx = e.clientX - state.lastX;
+    const dy = e.clientY - state.lastY;
+
+    const totalMovement = Math.hypot(
+      e.clientX - state.startX,
+      e.clientY - state.startY
+    );
+
+    if (totalMovement > 9) {
+      state.moved = true;
+      state.key = null;
+    }
+
+    state.lastX = e.clientX;
+    state.lastY = e.clientY;
+
+    if (state.moved) {
+      moveVirtualCursor(dx, dy);
+    }
+
     e.preventDefault();
+    e.stopImmediatePropagation();
+
+  },
+  { passive:false }
+);
+
+/* Tap = key press or screen click. */
+
+function BP_finishKeyboardPointer(e) {
+
+  if (!BP_keyboardPointers.has(e.pointerId)) {
+    return;
   }
-  else if(name==="rightButton"){
-    screenClick(2);
-    e.preventDefault();
+
+  const state =
+    BP_keyboardPointers.get(e.pointerId);
+
+  BP_keyboardPointers.delete(e.pointerId);
+
+  if (!state.moved) {
+
+    if (state.key) {
+      BP_pressKey(state.key);
+    } else {
+      screenClick(0);
+    }
+
   }
-});
 
+  e.preventDefault();
+  e.stopImmediatePropagation();
 
-/* Pointer move — desktop and mobile */
+}
 
-renderer.domElement.addEventListener("pointermove",e=>{
-  if(!padActive)return;
+renderer.domElement.addEventListener(
+  "pointerup",
+  BP_finishKeyboardPointer,
+  { passive:false }
+);
 
-  const dx=e.clientX-lastPointerX;
-  const dy=e.clientY-lastPointerY;
+renderer.domElement.addEventListener(
+  "pointercancel",
+  e => {
 
-  lastPointerX=e.clientX;
-  lastPointerY=e.clientY;
+    if (BP_keyboardPointers.has(e.pointerId)) {
+      BP_keyboardPointers.delete(e.pointerId);
+      e.stopImmediatePropagation();
+    }
 
-  moveVirtualCursor(dx,dy);
-});
+  }
+);
 
-
-renderer.domElement.addEventListener("pointerup",()=>{
-  padActive=false;
-});
-
-renderer.domElement.addEventListener("pointercancel",()=>{
-  padActive=false;
-});
-
+/* END BP_FULL_SURFACE_KEYBOARD_V3 */
 
 
 /* ==========================================================
@@ -1634,13 +2095,11 @@ function getInteractionHit(event) {
 
     const object = hit.object;
 
-    // Preserve the virtual touchpad and its buttons.
-    if ([
-      "touchpad",
-      "touchpadInner",
-      "leftButton",
-      "rightButton"
-    ].includes(object.name)) {
+    // Keyboard touches are handled by the keyboard system.
+    if (
+      object.name === "bpKeyboardSurface" ||
+      object.name === "bpKeyboardKey"
+    ) {
       return null;
     }
 
@@ -1776,12 +2235,8 @@ renderer.domElement.addEventListener(
       return;
     }
 
-    // Keep the original virtual touchpad and buttons working.
-    const uiHits = getHit(e);
-
-    if (uiHits.length || padActive) {
-      return;
-    }
+    // Keyboard interaction is handled above.
+    // Other blank areas remain website scrolling areas.
 
     // Blank transparent area = website scrolling.
     stopBackgroundInertia();
