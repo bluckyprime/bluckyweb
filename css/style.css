@@ -2436,3 +2436,21 @@ body {
 
 /* END BLUCKY EXPAND BUTTON POSITION FIX V2 */
 
+
+
+/* BLUCKY RESTORE BUTTON LOWER V1 */
+
+/* Expanded mode - move restore button 20px down */
+.bp-expanded .bp-laptop-expand {
+    top: 42px !important;
+}
+
+/* Mobile expanded mode */
+@media (max-width: 600px) {
+    .bp-expanded .bp-laptop-expand {
+        top: 36px !important;
+    }
+}
+
+/* END BLUCKY RESTORE BUTTON LOWER V1 */
+
