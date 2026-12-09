@@ -1219,20 +1219,22 @@ const BP_EMOJI_ROWS = [
 
 ];
 
+
 function BP_drawTabs(ctx) {
 
+  // Four modes only. No separate PAD tab.
   const tabs = [
     ["ABC","ABC"],
     ["123","123"],
     ["SYM","SYM"],
-    ["EMOJI","EMOJI"],
-    ["PAD","PAD"]
+    ["EMOJI","EMOJI"]
   ];
 
-  const margin = 24;
-  const gap = 12;
+  const margin = 28;
+  const gap = 16;
+
   const width =
-    (BP_KW - margin * 2 - gap * 4) / 5;
+    (BP_KW - margin * 2 - gap * 3) / 4;
 
   tabs.forEach((tab, i) => {
 
@@ -1258,7 +1260,7 @@ function BP_drawTabs(ctx) {
       ? "#ffffff"
       : "#a9c5df";
 
-    ctx.font = "bold 23px Arial";
+    ctx.font = "bold 25px Arial";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
@@ -1278,6 +1280,7 @@ function BP_drawTabs(ctx) {
 
 }
 
+
 function BP_drawKeyboard() {
 
   const ctx = BP_keyboardContext;
@@ -1296,47 +1299,8 @@ function BP_drawKeyboard() {
 
   BP_drawTabs(ctx);
 
-  if (BP_keyboardMode === "PAD") {
-
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-
-    ctx.fillStyle = "#e7f4ff";
-    ctx.font = "600 46px Arial";
-
-    ctx.fillText(
-      "TOUCHPAD",
-      BP_KW / 2,
-      260
-    );
-
-    ctx.fillStyle = "#91b9dc";
-    ctx.font = "25px Arial";
-
-    ctx.fillText(
-      "Slide one finger to move the cursor",
-      BP_KW / 2,
-      325
-    );
-
-    ctx.fillText(
-      "Use two fingers to scroll",
-      BP_KW / 2,
-      375
-    );
-
-    ctx.fillStyle = "#5c91c1";
-    ctx.font = "20px Arial";
-
-    ctx.fillText(
-      "Tap ABC / 123 / SYM / EMOJI to switch keyboard",
-      BP_KW / 2,
-      455
-    );
-
-  }
-
-  else if (
+  // ABC / NUMBER / SYMBOL KEYBOARDS
+  if (
     BP_keyboardMode === "ABC" ||
     BP_keyboardMode === "123" ||
     BP_keyboardMode === "SYM"
@@ -1395,6 +1359,7 @@ function BP_drawKeyboard() {
     });
 
     if (BP_keyboardCaps || BP_keyboardShift) {
+
       ctx.fillStyle = "#77c5ff";
       ctx.font = "18px Arial";
       ctx.textAlign = "right";
@@ -1404,10 +1369,12 @@ function BP_drawKeyboard() {
         BP_KW - 28,
         628
       );
+
     }
 
   }
 
+  // EMOJI KEYBOARD
   else if (BP_keyboardMode === "EMOJI") {
 
     const startY = 125;
@@ -1450,6 +1417,7 @@ function BP_drawKeyboard() {
 }
 
 BP_drawKeyboard();
+
 
 /* END BP_DIGITAL_TOUCH_DECK_V5_START */
 
@@ -1759,13 +1727,23 @@ document.getElementById("terminalinput").addEventListener(
 
 
 
-/* BP_DIGITAL_TOUCH_INTERACTION_V5_START */
+
+/* BP_DIGITAL_TOUCH_INTERACTION_V6_START */
 
 /*
-  Digital touchscreen keyboard interaction.
-  Tap = type.
-  PAD one finger = cursor.
-  PAD two fingers = page scroll.
+  BLUCKY PRIME — AUTOMATIC TOUCH DECK
+
+  Tap a digital key:
+      Type the selected character.
+
+  One finger sliding on the deck:
+      Move the screen cursor automatically.
+
+  Two fingers sliding on the deck:
+      Scroll the parent website.
+
+  No PAD mode.
+  No separate touchpad area.
 */
 
 const BP_keyboardRaycaster = new THREE.Raycaster();
@@ -1790,12 +1768,12 @@ function BP_moveCursor(dx, dy) {
 
   cursorX = Math.max(
     2,
-    Math.min(940, cursorX + dx * 1.8)
+    Math.min(940, cursorX + dx * 2.0)
   );
 
   cursorY = Math.max(
     2,
-    Math.min(580, cursorY + dy * 1.8)
+    Math.min(580, cursorY + dy * 2.0)
   );
 
   BP_showCursor();
@@ -1816,6 +1794,14 @@ function BP_screenClick(button = 0) {
 
   if (!target) return;
 
+  // Make text fields focusable when clicked.
+  if (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement
+  ) {
+    target.focus();
+  }
+
   target.dispatchEvent(
     new MouseEvent(
       button === 2 ? "contextmenu" : "click",
@@ -1831,6 +1817,7 @@ function BP_screenClick(button = 0) {
   );
 
 }
+
 
 function BP_getDeckHit(event) {
 
@@ -1857,14 +1844,20 @@ function BP_getDeckHit(event) {
   if (!hits.length) return null;
 
   return hits[0];
+
 }
+
 
 function BP_findDeckAction(uv) {
 
   const x = uv.x * BP_KW;
   const y = (1 - uv.y) * BP_KH;
 
-  for (let i = BP_keyboardHits.length - 1; i >= 0; i--) {
+  for (
+    let i = BP_keyboardHits.length - 1;
+    i >= 0;
+    i--
+  ) {
 
     const hit = BP_keyboardHits[i];
 
@@ -1880,7 +1873,9 @@ function BP_findDeckAction(uv) {
   }
 
   return null;
+
 }
+
 
 function BP_insertText(value) {
 
@@ -1898,8 +1893,16 @@ function BP_insertText(value) {
 
   if (
     target instanceof HTMLInputElement &&
-    ["button","checkbox","radio","submit","reset","file","range","color"]
-      .includes(target.type)
+    [
+      "button",
+      "checkbox",
+      "radio",
+      "submit",
+      "reset",
+      "file",
+      "range",
+      "color"
+    ].includes(target.type)
   ) {
     return;
   }
@@ -1914,9 +1917,12 @@ function BP_insertText(value) {
 
     if (start === end && start > 0) {
 
-      const before = target.value.slice(0, start);
+      const before =
+        target.value.slice(0, start);
 
-      const last = Array.from(before).pop() || "";
+      const last =
+        Array.from(before).pop() || "";
+
       const removeLength = last.length;
 
       target.value =
@@ -2018,12 +2024,14 @@ function BP_insertText(value) {
 
 }
 
+
 function BP_switchKeyboardMode(mode) {
 
   BP_keyboardMode = mode;
   BP_drawKeyboard();
 
 }
+
 
 function BP_activateKeyboardAction(action) {
 
@@ -2068,7 +2076,10 @@ function BP_activateKeyboardAction(action) {
     return;
   }
 
-  if (value === "BACKSPACE" || value === "ENTER") {
+  if (
+    value === "BACKSPACE" ||
+    value === "ENTER"
+  ) {
     BP_insertText(value);
     return;
   }
@@ -2077,11 +2088,13 @@ function BP_activateKeyboardAction(action) {
 
 }
 
-/* Track keyboard pointers independently from laptop rotation. */
+
+/* Track fingers touching the digital deck. */
 
 const BP_keyboardPointers = new Map();
 
 let BP_lastTwoFingerY = null;
+
 
 function BP_pointerCentroidY() {
 
@@ -2098,54 +2111,77 @@ function BP_pointerCentroidY() {
 
 }
 
+
+/* POINTER DOWN */
+
 renderer.domElement.addEventListener(
   "pointerdown",
+
   event => {
 
     const hit = BP_getDeckHit(event);
 
     if (!hit) return;
 
-    const uv = hit.uv.clone();
+    const action =
+      BP_findDeckAction(hit.uv.clone());
 
     BP_keyboardPointers.set(
       event.pointerId,
       {
         x: event.clientX,
         y: event.clientY,
+
         startX: event.clientX,
         startY: event.clientY,
+
         moved: false,
-        action: BP_findDeckAction(uv)
+        multiTouch: false,
+
+        action: action
       }
     );
 
+    // When a second finger joins, this gesture
+    // becomes a scrolling gesture, not a key tap.
     if (BP_keyboardPointers.size >= 2) {
-      BP_lastTwoFingerY = BP_pointerCentroidY();
+
+      BP_keyboardPointers.forEach(state => {
+        state.multiTouch = true;
+      });
+
+      BP_lastTwoFingerY =
+        BP_pointerCentroidY();
+
     }
 
     try {
+
       renderer.domElement.setPointerCapture(
         event.pointerId
       );
-    } catch (error) {}
 
-    if (BP_keyboardMode === "PAD") {
-      BP_showCursor();
-    }
+    } catch (error) {}
 
     event.preventDefault();
     event.stopImmediatePropagation();
 
   },
+
   { passive: false }
 );
 
+
+/* POINTER MOVE */
+
 renderer.domElement.addEventListener(
   "pointermove",
+
   event => {
 
-    if (!BP_keyboardPointers.has(event.pointerId)) {
+    if (
+      !BP_keyboardPointers.has(event.pointerId)
+    ) {
       return;
     }
 
@@ -2155,45 +2191,51 @@ renderer.domElement.addEventListener(
     const dx = event.clientX - state.x;
     const dy = event.clientY - state.y;
 
-    const total =
-      Math.hypot(
-        event.clientX - state.startX,
-        event.clientY - state.startY
-      );
+    const totalDistance = Math.hypot(
+      event.clientX - state.startX,
+      event.clientY - state.startY
+    );
 
-    if (total > 8) {
+    if (totalDistance > 8) {
       state.moved = true;
     }
 
     state.x = event.clientX;
     state.y = event.clientY;
 
-    if (BP_keyboardMode === "PAD") {
+    // TWO FINGERS = WEBSITE SCROLL
+    if (BP_keyboardPointers.size >= 2) {
 
-      if (BP_keyboardPointers.size >= 2) {
+      const currentY =
+        BP_pointerCentroidY();
 
-        const currentY = BP_pointerCentroidY();
+      if (
+        BP_lastTwoFingerY !== null &&
+        currentY !== null
+      ) {
 
-        if (BP_lastTwoFingerY !== null && currentY !== null) {
+        const scrollDelta =
+          BP_lastTwoFingerY - currentY;
 
-          const scrollDelta =
-            BP_lastTwoFingerY - currentY;
+        if (Math.abs(scrollDelta) > 0.1) {
 
-          if (Math.abs(scrollDelta) > 0.1) {
-            scrollParentBy(0, scrollDelta * 1.7);
-          }
+          scrollParentBy(
+            0,
+            scrollDelta * 1.45
+          );
 
         }
 
-        BP_lastTwoFingerY = currentY;
-
       }
 
-      else if (state.moved) {
+      BP_lastTwoFingerY = currentY;
 
-        BP_moveCursor(dx, dy);
+    }
 
-      }
+    // ONE FINGER = AUTOMATIC TOUCHPAD
+    else if (state.moved) {
+
+      BP_moveCursor(dx, dy);
 
     }
 
@@ -2201,39 +2243,55 @@ renderer.domElement.addEventListener(
     event.stopImmediatePropagation();
 
   },
+
   { passive: false }
 );
 
+
+/* FINISH TOUCH */
+
 function BP_finishDeckPointer(event) {
 
-  if (!BP_keyboardPointers.has(event.pointerId)) {
+  if (
+    !BP_keyboardPointers.has(event.pointerId)
+  ) {
     return;
   }
 
   const state =
     BP_keyboardPointers.get(event.pointerId);
 
-  BP_keyboardPointers.delete(event.pointerId);
+  const wasMultiTouch =
+    state.multiTouch ||
+    BP_keyboardPointers.size > 1;
+
+  BP_keyboardPointers.delete(
+    event.pointerId
+  );
 
   if (BP_keyboardPointers.size < 2) {
     BP_lastTwoFingerY = null;
   }
 
+  // A stationary single-finger tap activates
+  // the digital key or keyboard mode.
   if (
     !state.moved &&
-    BP_keyboardMode !== "PAD"
+    !wasMultiTouch
   ) {
 
-    BP_activateKeyboardAction(state.action);
+    if (state.action) {
 
-  }
+      BP_activateKeyboardAction(
+        state.action
+      );
 
-  else if (
-    !state.moved &&
-    BP_keyboardMode === "PAD"
-  ) {
+    } else {
 
-    BP_screenClick(0);
+      // Empty deck tap behaves like a trackpad click.
+      BP_screenClick(0);
+
+    }
 
   }
 
@@ -2242,32 +2300,44 @@ function BP_finishDeckPointer(event) {
 
 }
 
+
 renderer.domElement.addEventListener(
   "pointerup",
   BP_finishDeckPointer,
   { passive: false }
 );
 
+
 renderer.domElement.addEventListener(
   "pointercancel",
+
   event => {
 
-    if (BP_keyboardPointers.has(event.pointerId)) {
+    if (
+      BP_keyboardPointers.has(event.pointerId)
+    ) {
 
-      BP_keyboardPointers.delete(event.pointerId);
+      BP_keyboardPointers.delete(
+        event.pointerId
+      );
 
       if (BP_keyboardPointers.size < 2) {
         BP_lastTwoFingerY = null;
       }
 
+      event.preventDefault();
       event.stopImmediatePropagation();
 
     }
 
-  }
+  },
+
+  { passive: false }
 );
 
-/* END BP_DIGITAL_TOUCH_INTERACTION_V5_START */
+
+/* END BP_DIGITAL_TOUCH_INTERACTION_V6_START */
+
 
 
 /* ==========================================================
