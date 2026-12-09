@@ -803,6 +803,40 @@ canvas{
 
 </style>
 
+
+<style id="bp-body-keyboard-design-v2">
+
+/* Digital keyboard visual theme */
+#screen-ui {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keep the screen and all app controls unchanged. */
+#cursor {
+  filter:
+    drop-shadow(0 0 4px #168bff)
+    drop-shadow(0 0 8px #000);
+}
+
+/* Premium blue selection accents */
+.deskicon:focus-visible,
+.taskbtn:focus-visible {
+  outline: 2px solid #4ab5ff !important;
+  outline-offset: 2px;
+}
+
+/* Refined desktop window borders */
+.window {
+  border-color: #398dce88 !important;
+}
+
+/* Ensure the existing virtual keyboard remains crisp. */
+canvas {
+  image-rendering: auto;
+}
+
+</style>
+
 </head>
 
 <body>
@@ -1337,6 +1371,223 @@ box(laptop,5.72,.035,3.62,darkMetal,0,.115,0);
 box(laptop,5.55,.045,.09,aluminum,0,.10,1.83);
 
 
+/* BP_BODY_KEYBOARD_DESIGN_V2_START */
+
+/*
+  Premium reference-inspired laptop body.
+  The existing laptop dimensions and camera remain unchanged.
+*/
+
+// Dark graphite deck trim.
+const BP_bodyTrimMaterial =
+  new THREE.MeshStandardMaterial({
+    color: 0x111b29,
+    metalness: 0.88,
+    roughness: 0.24
+  });
+
+// Electric blue illuminated edge.
+const BP_blueEdgeMaterial =
+  new THREE.MeshStandardMaterial({
+    color: 0x087cff,
+    metalness: 0.45,
+    roughness: 0.22,
+    emissive: 0x087cff,
+    emissiveIntensity: 1.5
+  });
+
+// Thin brushed-metal border.
+const BP_silverTrimMaterial =
+  new THREE.MeshStandardMaterial({
+    color: 0x64788f,
+    metalness: 0.92,
+    roughness: 0.22
+  });
+
+
+// Beveled-looking upper deck panel.
+// This sits around the digital keyboard surface.
+const BP_deckShape = new THREE.Shape();
+
+const BP_deckW = 5.76;
+const BP_deckH = 3.66;
+const BP_corner = 0.16;
+
+BP_deckShape.moveTo(
+  -BP_deckW / 2 + BP_corner,
+  -BP_deckH / 2
+);
+
+BP_deckShape.lineTo(
+  BP_deckW / 2 - BP_corner,
+  -BP_deckH / 2
+);
+
+BP_deckShape.quadraticCurveTo(
+  BP_deckW / 2,
+  -BP_deckH / 2,
+  BP_deckW / 2,
+  -BP_deckH / 2 + BP_corner
+);
+
+BP_deckShape.lineTo(
+  BP_deckW / 2,
+  BP_deckH / 2 - BP_corner
+);
+
+BP_deckShape.quadraticCurveTo(
+  BP_deckW / 2,
+  BP_deckH / 2,
+  BP_deckW / 2 - BP_corner,
+  BP_deckH / 2
+);
+
+BP_deckShape.lineTo(
+  -BP_deckW / 2 + BP_corner,
+  BP_deckH / 2
+);
+
+BP_deckShape.quadraticCurveTo(
+  -BP_deckW / 2,
+  BP_deckH / 2,
+  -BP_deckW / 2,
+  BP_deckH / 2 - BP_corner
+);
+
+BP_deckShape.lineTo(
+  -BP_deckW / 2,
+  -BP_deckH / 2 + BP_corner
+);
+
+BP_deckShape.quadraticCurveTo(
+  -BP_deckW / 2,
+  -BP_deckH / 2,
+  -BP_deckW / 2 + BP_corner,
+  -BP_deckH / 2
+);
+
+const BP_deckTrim = new THREE.Mesh(
+  new THREE.ShapeGeometry(BP_deckShape),
+  BP_bodyTrimMaterial
+);
+
+BP_deckTrim.rotation.x = -Math.PI / 2;
+BP_deckTrim.position.set(0, 0.123, 0);
+BP_deckTrim.name = "bpPremiumDeckTrim";
+
+laptop.add(BP_deckTrim);
+
+
+// Blue illuminated side rails.
+box(
+  laptop,
+  0.035, 0.026, 3.48,
+  BP_blueEdgeMaterial,
+  -2.945, -0.045, 0
+);
+
+box(
+  laptop,
+  0.035, 0.026, 3.48,
+  BP_blueEdgeMaterial,
+  2.945, -0.045, 0
+);
+
+
+// Front blue light strip.
+box(
+  laptop,
+  5.42, 0.026, 0.035,
+  BP_blueEdgeMaterial,
+  0, -0.045, 1.885
+);
+
+
+// Rear subtle blue light strip.
+box(
+  laptop,
+  5.20, 0.018, 0.025,
+  BP_blueEdgeMaterial,
+  0, -0.045, -1.885
+);
+
+
+// Fine silver front trim.
+box(
+  laptop,
+  5.48, 0.018, 0.025,
+  BP_silverTrimMaterial,
+  0, 0.025, 1.89
+);
+
+
+// Front center BLUCKY badge.
+box(
+  laptop,
+  0.72, 0.075, 0.10,
+  BP_bodyTrimMaterial,
+  0, 0.055, 1.925
+);
+
+
+// Small illuminated B mark on the front badge.
+const BP_badgeCanvas =
+  document.createElement("canvas");
+
+BP_badgeCanvas.width = 256;
+BP_badgeCanvas.height = 128;
+
+const BP_badgeContext =
+  BP_badgeCanvas.getContext("2d");
+
+BP_badgeContext.clearRect(
+  0, 0, 256, 128
+);
+
+BP_badgeContext.font =
+  "italic 900 105px Arial";
+
+BP_badgeContext.textAlign = "center";
+BP_badgeContext.textBaseline = "middle";
+
+BP_badgeContext.shadowColor = "#168bff";
+BP_badgeContext.shadowBlur = 22;
+BP_badgeContext.fillStyle = "#42baff";
+
+BP_badgeContext.fillText(
+  "B",
+  128,
+  66
+);
+
+const BP_badgeTexture =
+  new THREE.CanvasTexture(BP_badgeCanvas);
+
+BP_badgeTexture.colorSpace =
+  THREE.SRGBColorSpace;
+
+const BP_badgeMark = new THREE.Mesh(
+  new THREE.PlaneGeometry(0.30, 0.15),
+  new THREE.MeshBasicMaterial({
+    map: BP_badgeTexture,
+    transparent: true,
+    side: THREE.DoubleSide
+  })
+);
+
+BP_badgeMark.position.set(
+  0,
+  0.06,
+  1.982
+);
+
+laptop.add(BP_badgeMark);
+
+
+/* BP_BODY_KEYBOARD_DESIGN_V2_END */
+
+
+
 /* HINGE CYLINDERS */
 
 function cylinder(parent,r1,r2,len,mat,x,y,z,rotation){
@@ -1449,28 +1700,88 @@ function BP_addHit(x, y, w, h, value, type = "key") {
 
 }
 
+
 function BP_drawKey(ctx, key, x, y, w, h) {
 
   const special = key.type === "special";
+  const emoji = key.type === "emoji";
+
+  // Subtle blue shadow under every digital key.
+  ctx.save();
+
+  ctx.shadowColor = special
+    ? "rgba(26,145,255,0.42)"
+    : "rgba(0,110,255,0.28)";
+
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 4;
+
+  const radius = Math.min(13, h * 0.18);
 
   const gradient = ctx.createLinearGradient(
     x, y, x, y + h
   );
 
-  gradient.addColorStop(0, "#263c54");
-  gradient.addColorStop(1, "#14283c");
+  if (special) {
+    gradient.addColorStop(0, "#244c70");
+    gradient.addColorStop(0.45, "#153655");
+    gradient.addColorStop(1, "#0b2038");
+  } else {
+    gradient.addColorStop(0, "#23364d");
+    gradient.addColorStop(0.35, "#14283d");
+    gradient.addColorStop(1, "#0a1728");
+  }
 
-  BP_roundRect(ctx, x, y, w, h, 13);
+  BP_roundRect(
+    ctx,
+    x + 2,
+    y + 2,
+    w - 4,
+    h - 5,
+    radius
+  );
 
   ctx.fillStyle = gradient;
   ctx.fill();
 
-  ctx.strokeStyle = "#52718f";
+  ctx.restore();
+
+
+  // Fine electric-blue key outline.
+  BP_roundRect(
+    ctx,
+    x + 2,
+    y + 2,
+    w - 4,
+    h - 5,
+    radius
+  );
+
+  ctx.strokeStyle = special
+    ? "#48aaff"
+    : "#42698f";
+
+  ctx.lineWidth = special ? 2.2 : 1.6;
+  ctx.stroke();
+
+
+  // Thin upper reflection.
+  ctx.save();
+
+  ctx.beginPath();
+  ctx.moveTo(x + 13, y + 5);
+  ctx.lineTo(x + w - 13, y + 5);
+
+  ctx.strokeStyle = "#d9efff25";
   ctx.lineWidth = 2;
   ctx.stroke();
 
+  ctx.restore();
+
+
+  // Key lettering.
   ctx.fillStyle = special
-    ? "#8db9e8"
+    ? "#9ed4ff"
     : "#edf6ff";
 
   ctx.textAlign = "center";
@@ -1478,22 +1789,35 @@ function BP_drawKey(ctx, key, x, y, w, h) {
 
   let fontSize = 30;
 
-  if (key.label.length > 5) fontSize = 22;
-  if (key.label.length > 8) fontSize = 17;
+  if (key.label.length > 5) fontSize = 21;
+  if (key.label.length > 8) fontSize = 16;
+
+  if (emoji) fontSize = 38;
 
   ctx.font = `600 ${fontSize}px Arial`;
+
+  ctx.shadowColor = special
+    ? "#168bff88"
+    : "#00000066";
+
+  ctx.shadowBlur = 5;
 
   ctx.fillText(
     key.label,
     x + w / 2,
-    y + h / 2
+    y + h / 2 - 1
   );
 
+  ctx.shadowBlur = 0;
+
+
+  // Keep the original hit detection values.
   BP_addHit(
     x, y, w, h,
     key.value,
     key.type || "key"
   );
+
 }
 
 function BP_drawWeightedRow(ctx, items, y, height) {
