@@ -418,6 +418,391 @@ canvas{
   }
 }
 </script>
+
+<style id="bp-reference-design-v1">
+
+/* =========================================
+   BLUCKY PRIME — PREMIUM DESKTOP WALLPAPER
+   ========================================= */
+
+#screen-ui {
+  background: #020817 !important;
+  color: #edf6ff !important;
+}
+
+.desktop {
+  background:
+    radial-gradient(
+      ellipse at 50% 48%,
+      #0a2e59 0%,
+      #06172e 42%,
+      #020817 78%
+    ) !important;
+  overflow: hidden;
+}
+
+/* Hide old top branding bar */
+.desktop > .topbar {
+  display: none !important;
+}
+
+/* Remove old grid wallpaper */
+.wall-grid {
+  display: none !important;
+}
+
+/* Blue flowing light-wave wallpaper */
+.desktop::before {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+  opacity: .95;
+
+  background:
+    radial-gradient(
+      ellipse at 20% 60%,
+      transparent 35%,
+      #087cff22 36%,
+      transparent 48%
+    ),
+    radial-gradient(
+      ellipse at 75% 45%,
+      transparent 38%,
+      #168bff33 39%,
+      transparent 51%
+    ),
+    linear-gradient(
+      155deg,
+      transparent 38%,
+      #087bff00 43%,
+      #087bff65 48%,
+      #55c4ff22 50%,
+      transparent 57%
+    ),
+    linear-gradient(
+      22deg,
+      transparent 43%,
+      #006dff00 47%,
+      #087bff65 51%,
+      #54baff22 54%,
+      transparent 61%
+    );
+
+  filter: blur(1px);
+  transform: rotate(-4deg) scale(1.05);
+}
+
+/* Extra subtle blue light curves */
+.desktop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 100%,
+      #087bff18,
+      transparent 55%
+    ),
+    linear-gradient(
+      115deg,
+      transparent 25%,
+      #168bff0c 48%,
+      transparent 70%
+    );
+}
+
+/* =========================================
+   LEFT DESKTOP ICON COLUMN
+   ========================================= */
+
+.desktop-icons {
+  position: absolute !important;
+  z-index: 4 !important;
+
+  left: 17px !important;
+  top: 25px !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+
+  grid-template-columns: none !important;
+
+  gap: 5px !important;
+  width: 90px !important;
+}
+
+.deskicon {
+  height: 83px !important;
+  width: 86px !important;
+
+  border: 1px solid transparent !important;
+  border-radius: 9px !important;
+
+  background: transparent !important;
+
+  color: #edf6ff !important;
+
+  font-size: 12px !important;
+  text-shadow: 0 2px 7px #000 !important;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-direction: column !important;
+
+  gap: 5px !important;
+}
+
+.deskicon b {
+  font-size: 31px !important;
+  font-weight: 400 !important;
+  color: #39aaff !important;
+
+  text-shadow:
+    0 0 10px #168bff88,
+    0 0 20px #168bff55 !important;
+}
+
+.deskicon:hover {
+  background: #258bff20 !important;
+  border-color: #5db8ff55 !important;
+}
+
+/* =========================================
+   CENTRAL BLUCKY PRIME LOGO
+   ========================================= */
+
+.welcome {
+  position: absolute !important;
+
+  left: 52% !important;
+  right: auto !important;
+
+  top: 48% !important;
+
+  transform: translate(-50%, -50%) !important;
+
+  width: 480px !important;
+  max-width: 70% !important;
+
+  text-align: center !important;
+
+  z-index: 3 !important;
+  pointer-events: none !important;
+}
+
+.bp-reference-mark {
+  font-family: Arial, sans-serif;
+
+  font-size: 142px;
+  line-height: .95;
+
+  font-weight: 900;
+  font-style: italic;
+
+  letter-spacing: -15px;
+
+  padding-right: 15px;
+
+  background: linear-gradient(
+    145deg,
+    #f1fbff 0%,
+    #55caff 22%,
+    #087bff 48%,
+    #d9f5ff 68%,
+    #0874df 100%
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+
+  filter:
+    drop-shadow(0 0 9px #168bff88)
+    drop-shadow(0 0 25px #087bff55);
+}
+
+.welcome h1 {
+  margin: 12px 0 0 !important;
+
+  font-size: 61px !important;
+  line-height: 1.05 !important;
+
+  font-weight: 500 !important;
+  letter-spacing: 3px !important;
+
+  color: #e7f3ff !important;
+
+  text-shadow:
+    0 2px 5px #000,
+    0 0 18px #8bcaff22 !important;
+}
+
+.welcome h1 span {
+  color: #e7f3ff !important;
+}
+
+.bp-reference-prime {
+  margin: 12px 0 0 !important;
+
+  color: #25aaff !important;
+
+  font-size: 20px !important;
+  font-weight: 600 !important;
+
+  letter-spacing: 12px !important;
+
+  text-align: center !important;
+
+  text-shadow: 0 0 15px #168bff88 !important;
+}
+
+/* =========================================
+   RIGHT SIDE TAGLINE
+   ========================================= */
+
+.bp-reference-tagline {
+  position: absolute;
+
+  right: 42px;
+  top: 105px;
+
+  z-index: 3;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: flex-end;
+  gap: 9px;
+
+  color: #d4e6fa;
+
+  font-size: 13px;
+  letter-spacing: 4px;
+
+  text-align: right;
+
+  pointer-events: none;
+}
+
+.bp-reference-tagline i {
+  display: block;
+
+  width: 2px;
+  height: 70px;
+
+  margin-top: -65px;
+  margin-right: -13px;
+
+  background: #1aa9ff;
+
+  box-shadow: 0 0 12px #168bff;
+}
+
+/* =========================================
+   PREMIUM WINDOWS-STYLE TASKBAR
+   ========================================= */
+
+.taskbar {
+  z-index: 10 !important;
+
+  height: 48px !important;
+
+  background: #050b16eF !important;
+
+  border-top: 1px solid #ffffff22 !important;
+
+  backdrop-filter: blur(16px) !important;
+
+  padding: 0 17px !important;
+}
+
+.taskbtn {
+  background: #ffffff0d !important;
+
+  border: 1px solid #ffffff12 !important;
+
+  color: #eaf5ff !important;
+
+  border-radius: 7px !important;
+}
+
+.taskbtn:hover {
+  background: #168bff44 !important;
+}
+
+/* =========================================
+   APP WINDOWS
+   ========================================= */
+
+.window {
+  z-index: 8 !important;
+
+  border: 1px solid #3d9fff77 !important;
+
+  box-shadow:
+    0 20px 70px #000b,
+    0 0 22px #168bff16 !important;
+}
+
+/* =========================================
+   SMALL SCREEN ADJUSTMENTS
+   ========================================= */
+
+@media (max-width: 700px) {
+
+  .desktop-icons {
+    left: 5px !important;
+    top: 12px !important;
+    width: 72px !important;
+    gap: 2px !important;
+  }
+
+  .deskicon {
+    width: 70px !important;
+    height: 72px !important;
+    font-size: 10px !important;
+  }
+
+  .deskicon b {
+    font-size: 26px !important;
+  }
+
+  .welcome {
+    left: 53% !important;
+    top: 47% !important;
+    max-width: 66% !important;
+  }
+
+  .bp-reference-mark {
+    font-size: 100px !important;
+  }
+
+  .welcome h1 {
+    font-size: 39px !important;
+    letter-spacing: 1px !important;
+  }
+
+  .bp-reference-prime {
+    font-size: 14px !important;
+    letter-spacing: 7px !important;
+  }
+
+  .bp-reference-tagline {
+    right: 18px !important;
+    top: 72px !important;
+    font-size: 9px !important;
+    letter-spacing: 2px !important;
+    gap: 6px !important;
+  }
+
+}
+
+</style>
+
 </head>
 
 <body>
@@ -432,22 +817,55 @@ canvas{
       <div class="topright" id="topdate">SYSTEM ONLINE</div>
     </div>
 
-    <div class="desktop-icons">
-      <button class="deskicon" data-app="browser"><b>🌐</b>Browser</button>
-      <button class="deskicon" data-app="projects"><b>💻</b>BP Projects</button>
-      <button class="deskicon" data-app="notes"><b>📝</b>Notes</button>
-      <button class="deskicon" data-app="calculator"><b>🧮</b>Calculator</button>
-      <button class="deskicon" data-app="files"><b>📁</b>Files</button>
-      <button class="deskicon" data-app="terminal"><b>⌨️</b>Terminal</button>
-      <button class="deskicon" data-app="editor"><b>🧑‍💻</b>Code Editor</button>
-      <button class="deskicon" data-app="about"><b>ℹ️</b>About</button>
-    </div>
+    
+<div class="desktop-icons">
 
-    <div class="welcome">
-      <small>WELCOME TO</small>
-      <h1>BLUCKY<span>.</span></h1>
-      <p>Your little digital playground.</p>
-    </div>
+  <button class="deskicon" data-app="files">
+    <b>▣</b>
+    This PC
+  </button>
+
+  <button class="deskicon" data-app="notes">
+    <b>♲</b>
+    Recycle Bin
+  </button>
+
+  <button class="deskicon" data-app="projects">
+    <b>☁</b>
+    BLUCKY Cloud
+  </button>
+
+  <button class="deskicon" data-app="about">
+    <b>⚙</b>
+    Settings
+  </button>
+
+  <button class="deskicon" data-app="browser">
+    <b>◎</b>
+    Browser
+  </button>
+
+</div>
+
+
+    
+<div class="welcome">
+
+  <div class="bp-reference-mark">B</div>
+
+  <h1>BLUCKY</h1>
+
+  <p class="bp-reference-prime">P R I M E</p>
+
+</div>
+
+<div class="bp-reference-tagline">
+  <span>WORK SMARTER</span>
+  <span>CREATE BIGGER</span>
+  <span>LIVE BEYOND</span>
+  <i></i>
+</div>
+
 
     <div class="window" id="app-browser">
       <div class="wtitle">🌐 Mini Browser
@@ -854,7 +1272,7 @@ scene.add(fillLight);
 /* MATERIALS */
 
 const aluminum=new THREE.MeshPhysicalMaterial({
-  color:0x9eabb9,
+  color:0x252d3a,
   metalness:.88,
   roughness:.25,
   clearcoat:.65,
@@ -862,19 +1280,19 @@ const aluminum=new THREE.MeshPhysicalMaterial({
 });
 
 const darkMetal=new THREE.MeshStandardMaterial({
-  color:0x202a37,
+  color:0x101722,
   metalness:.8,
   roughness:.28
 });
 
 const black=new THREE.MeshStandardMaterial({
-  color:0x080c12,
+  color:0x03070d,
   metalness:.35,
   roughness:.22
 });
 
 const keyMaterial=new THREE.MeshStandardMaterial({
-  color:0x18212d,
+  color:0x101a28,
   metalness:.42,
   roughness:.38
 });
